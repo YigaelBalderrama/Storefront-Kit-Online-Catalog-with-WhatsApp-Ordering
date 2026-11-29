@@ -8,7 +8,7 @@ export const eventRoutes: Routes = [
   },
   {
     path: EVENT_COPY.specialEvent,
-    loadComponent: () =>
-      import('./pages/special-event-page/special-event-page').then((m) => m.SpecialEventPage),
+    pathMatch: 'full',
+    redirectTo: '',
   },
 ];

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthService } from '../../core/auth/auth.service';
 import { routes } from '../../app.routes';
@@ -22,13 +22,14 @@ describe('Event routes', () => {
     expect(harness.routeNativeElement?.tagName.toLowerCase()).toBe('app-event-page');
   });
 
-  it('loads the special event page with its event cards at /eventos/especial', async () => {
+  it('redirects /eventos/especial to the unified event page', async () => {
     const harness = await RouterTestingHarness.create('/eventos/especial');
     await harness.fixture.whenStable();
 
-    expect(harness.routeNativeElement?.tagName.toLowerCase()).toBe('app-special-event-page');
-    expect(harness.routeNativeElement?.querySelectorAll('app-event-card')).toHaveLength(
-      TestBed.inject(EventService).specialCount(),
-    );
+    expect(harness.routeNativeElement?.tagName.toLowerCase()).toBe('app-event-page');
+    expect(
+      harness.routeNativeElement?.querySelectorAll('.special-events app-event-card'),
+    ).toHaveLength(TestBed.inject(EventService).specialCount());
+    expect(TestBed.inject(Router).url).toBe('/eventos');
   });
 });

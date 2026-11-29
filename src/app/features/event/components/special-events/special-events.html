@@ -1,0 +1,16 @@
+<section class="special-events" aria-labelledby="special-events-title">
+  <h2 class="special-events__title" id="special-events-title">Eventos especiales</h2>
+  <ul class="special-events__grid" role="list">
+    @for (event of specialEvents(); track event.id) {
+      <li class="special-events__item" role="listitem">
+        <app-event-card [event]="event" />
+      </li>
+    } @empty {
+      <li class="special-events__empty" role="presentation">
+        <p class="special-events__empty-message" role="status">
+          {{ copy.noSpecialEvents }}
+        </p>
+      </li>
+    }
+  </ul>
+</section>

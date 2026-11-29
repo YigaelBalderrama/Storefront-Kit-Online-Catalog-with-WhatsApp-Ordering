@@ -2,13 +2,11 @@
   display: block;
 }
 
-.special-event-page {
-  inline-size: min(100%, var(--content-width));
-  margin-inline: auto;
-  padding: var(--space-xl) var(--gutter);
+.special-events__title {
+  margin-block: var(--space-xl) var(--space-lg);
 }
 
-.special-event-page__grid {
+.special-events__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--product-card-min)), 1fr));
   gap: var(--space-lg);
@@ -17,16 +15,16 @@
   list-style: none;
 }
 
-.special-event-page__item {
+.special-events__item,
+.special-events__empty {
   min-inline-size: 0;
 }
 
-.special-event-page__empty {
+.special-events__empty {
   grid-column: 1 / -1;
-  min-inline-size: 0;
 }
 
-.special-event-page__empty-message {
+.special-events__empty-message {
   margin: 0;
   padding: var(--space-lg);
   border: var(--border-width) solid var(--border);

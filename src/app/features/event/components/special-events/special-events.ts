@@ -1,16 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject, Signal } from '@angular/core';
-import { EventCard } from '../../components/event-card/event-card';
+import { EventCard } from '../event-card/event-card';
 import { Event } from '../../models/event';
 import { EventService } from '../../services/event';
+import { EVENT_COPY } from '../../event.copy';
 
 @Component({
-  selector: 'app-special-event-page',
+  selector: 'app-special-events',
   imports: [EventCard],
-  templateUrl: './special-event-page.html',
-  styleUrl: './special-event-page.scss',
+  templateUrl: './special-events.html',
+  styleUrl: './special-events.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SpecialEventPage {
+export class SpecialEvents {
   private readonly eventService = inject(EventService);
   protected readonly specialEvents: Signal<readonly Event[]> = this.eventService.specialEvents;
+  protected readonly copy = EVENT_COPY;
 }

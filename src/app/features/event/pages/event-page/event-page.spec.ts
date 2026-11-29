@@ -22,14 +22,18 @@ describe('EventPage', () => {
     const fixture = await createPage();
     const events = TestBed.inject(EventService).getAll();
 
-    const cards = (fixture.nativeElement as HTMLElement).querySelectorAll('app-event-card');
+    const cards = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      '.event-page__grid app-event-card',
+    );
     expect(cards).toHaveLength(events.length);
   });
 
   it('passes the first and last service events to their cards', async () => {
     const fixture = await createPage();
     const events = TestBed.inject(EventService).getAll();
-    const cards = (fixture.nativeElement as HTMLElement).querySelectorAll('app-event-card');
+    const cards = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      '.event-page__grid app-event-card',
+    );
 
     expect(cards[0]?.querySelector('h2')?.textContent?.trim()).toBe(events[0].id);
     expect(cards[0]?.querySelector('img[alt^="Imagen del evento"]')?.getAttribute('src')).toBe(
@@ -44,11 +48,14 @@ describe('EventPage', () => {
   });
 
   it('shows the empty state when the service has no events', async () => {
-    const emptyService = { events: signal<readonly Event[]>([]).asReadonly() };
+    const emptyService = {
+      events: signal<readonly Event[]>([]).asReadonly(),
+      specialEvents: signal<readonly Event[]>([]).asReadonly(),
+    };
     const fixture = await createPage([{ provide: EventService, useValue: emptyService }]);
     const element: HTMLElement = fixture.nativeElement;
 
-    expect(element.querySelectorAll('app-event-card')).toHaveLength(0);
+    expect(element.querySelectorAll('.event-page__grid app-event-card')).toHaveLength(0);
     expect(element.querySelector('[role="status"]')?.textContent).toContain(
       'No hay eventos disponibles',
     );
@@ -60,7 +67,7 @@ describe('EventPage', () => {
 
     expect(element.querySelector('[role="list"]')).not.toBeNull();
     expect(element.querySelectorAll('[role="listitem"]')).toHaveLength(
-      TestBed.inject(EventService).count(),
+      TestBed.inject(EventService).count() + TestBed.inject(EventService).specialCount(),
     );
   });
 });

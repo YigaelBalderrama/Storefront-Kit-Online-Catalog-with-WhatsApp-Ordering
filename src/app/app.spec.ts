@@ -175,7 +175,7 @@ describe('Features / Events', () => {
       await fixture.whenStable();
 
       expect(
-        (fixture.nativeElement as HTMLElement).querySelectorAll('app-event-card'),
+        (fixture.nativeElement as HTMLElement).querySelectorAll('.event-page__grid app-event-card'),
       ).toHaveLength(EVENTS.length);
     });
 
@@ -183,7 +183,9 @@ describe('Features / Events', () => {
       const fixture = TestBed.createComponent(EventPage);
       await fixture.whenStable();
 
-      const cards = (fixture.nativeElement as HTMLElement).querySelectorAll('app-event-card');
+      const cards = (fixture.nativeElement as HTMLElement).querySelectorAll(
+        '.event-page__grid app-event-card',
+      );
       const firstCard = cards[0];
       const lastCard = cards[cards.length - 1];
 
@@ -197,13 +199,16 @@ describe('Features / Events', () => {
 
     it('shows the empty state without event cards when its list is empty', async () => {
       TestBed.overrideProvider(EventService, {
-        useValue: { events: signal<readonly StoreEvent[]>([]).asReadonly() },
+        useValue: {
+          events: signal<readonly StoreEvent[]>([]).asReadonly(),
+          specialEvents: signal<readonly StoreEvent[]>([]).asReadonly(),
+        },
       });
       const fixture = TestBed.createComponent(EventPage);
       await fixture.whenStable();
 
       const element: HTMLElement = fixture.nativeElement;
-      expect(element.querySelectorAll('app-event-card')).toHaveLength(0);
+      expect(element.querySelectorAll('.event-page__grid app-event-card')).toHaveLength(0);
       expect(element.querySelector('[role="status"]')?.textContent).toContain(
         'No hay eventos disponibles',
       );
@@ -215,7 +220,9 @@ describe('Features / Events', () => {
 
       const element: HTMLElement = fixture.nativeElement;
       expect(element.querySelector('[role="list"]')).not.toBeNull();
-      expect(element.querySelectorAll('[role="listitem"]')).toHaveLength(EVENTS.length);
+      expect(element.querySelectorAll('[role="listitem"]')).toHaveLength(
+        EVENTS.length + TestBed.inject(EventService).specialCount(),
+      );
     });
   });
 });
