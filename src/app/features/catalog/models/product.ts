@@ -6,4 +6,5 @@ export interface Product {
   readonly image: string;
   readonly price: number;
   readonly stock: number;
+  readonly isNew?: boolean;
 }

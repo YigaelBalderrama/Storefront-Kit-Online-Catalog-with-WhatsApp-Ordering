@@ -2,9 +2,9 @@
 
 ## Catálogo
 
-La ruta `/catalogo` es una ruta protegida de carga diferida con tarjetas de producto.
+La ruta `/catalogo` es pública y de carga diferida: cualquier visitante puede explorar los productos sin iniciar sesión.
 Cada tarjeta muestra una ilustración local, nombre, descripción, precio y stock, incluyendo productos agotados.
-Los seis productos son datos de demostración en `src/app/features/catalog/data/products.ts`, aislados detrás del servicio `Catalog`.
+Los seis productos iniciales son datos de demostración en `src/app/features/catalog/data/products.ts`, aislados detrás del servicio `Catalog`.
 Los precios usan unidades monetarias en bolivianos; moneda y locale se configuran en `src/app/core/config/store.config.ts`.
 Los textos de interfaz en español se centralizan en `src/app/features/catalog/catalog.copy.ts`.
 La cuadrícula se adapta al contenedor sin media queries. El catálogo contempla carga, error con reintento y lista vacía.
@@ -14,10 +14,35 @@ El selector aparece encima de las tarjetas y la navegación inferior solo se mue
 La barra superior compartida permanece visible al hacer scroll y ofrece acceso al carrito con `mat-icon` y el contador de unidades en su tooltip.
 
 Las acciones usan iconos de fuente de Angular Material (`mat-icon`) con tooltips y etiquetas accesibles. La fuente Material Icons se carga desde Google Fonts en `src/index.html` y requiere conexión. No se usan SVG dentro de los botones.
-Las secciones (categorías) se muestran a la derecha del catálogo y pasan debajo cuando el contenedor necesita más espacio. Por defecto se muestran todas.
+Las secciones (categorías) se muestran a la izquierda del catálogo y pasan encima cuando el contenedor necesita más espacio. Por defecto se muestran todas. El panel se puede contraer y su preferencia se conserva.
 Las casillas permiten seleccionar varias categorías simultáneamente. «Todas las secciones» permite marcarlas o desmarcarlas juntas y muestra un estado intermedio si solo algunas están seleccionadas.
 El filtro se comparte repitiendo `seccion` (por ejemplo, `/catalogo?seccion=Hogar&seccion=Moda`), vuelve a la primera página al cambiar y ajusta la paginación a los resultados. Sin parámetro se muestran todas; `seccion=` conserva una selección vacía.
 La página y el tamaño se comparten en la URL (`/catalogo?pagina=2&cantidad=3`). Los parámetros inválidos usan valores seguros.
+
+## Administración e importación de inventario
+
+Abre `/admin` o usa el icono de inventario de la cabecera después de iniciar sesión con `admin@example.com` y `Admin123!`. El catálogo `/catalogo` está disponible sin cuenta; el administrador requiere una sesión con el rol `admin`.
+
+1. Descarga la plantilla `.xlsx` desde el módulo y completa su primera hoja.
+2. Incluye las columnas `nombre del producto`, `cantidad` y `precio`, una sola vez cada una y en cualquier orden. Puedes añadir otras columnas, que se ignoran.
+3. Selecciona el archivo y revisa la vista previa; todavía no se modifica el inventario.
+4. Pulsa **Aplicar reposición**. Se suma la cantidad al stock existente y se reemplaza el precio con el del archivo. Por ejemplo, 8 unidades existentes más 5 del Excel dan 13 unidades.
+
+Los nombres se comparan sin distinguir mayúsculas, espacios repetidos ni variantes Unicode equivalentes; los acentos sí se conservan. Los nombres que no existen crean productos con identificador estable, imagen genérica, categoría «Novedades» y etiqueta «Nuevo». La etiqueta se conserva en futuras reposiciones. Los datos e imágenes de productos existentes se mantienen.
+
+Las cantidades deben ser enteros desde cero. Los precios están en bolivianos, admiten cero y hasta dos decimales. Se admiten celdas numéricas y texto con punto o coma decimal, sin separadores de miles. Una cantidad cero permite actualizar solo el precio. Convierte las fórmulas a valores antes de importar. Se lee únicamente la primera hoja; los archivos `.xls` y protegidos con contraseña no se admiten. Límites: 5 MB y 1.000 filas de datos.
+
+Los errores indican la fila y bloquean todo el archivo. Los nombres repetidos también se rechazan. Al completar la importación se descarta la selección para impedir que otro clic repita la reposición; seleccionar deliberadamente el mismo archivo otra vez vuelve a sumar sus cantidades. Si guardar falla, se conserva la vista previa y no cambia el inventario.
+
+El interruptor **Mostrar precios al público** guarda inmediatamente una opción global. Al desactivarlo, el catálogo muestra «Precio a consultar» y el carrito oculta precios, subtotales y total. El administrador sigue viendo los precios del Excel en la vista previa. Las cantidades del carrito y los totales se recalculan al actualizar productos.
+
+### Alcance de la demostración
+
+El inventario y la visibilidad se guardan en `localStorage` con la clave `online-store.inventory.v1`. Se validan antes de restaurarse y se sincronizan entre pestañas del mismo navegador y origen. Si otra pestaña modifica el inventario antes de guardar, se exige revisar la vista previa actualizada. Cuando los datos guardados son inválidos, se muestran los productos iniciales y una advertencia en administración. Si el almacenamiento no permite escribir, se informa del error y no se aplican cambios.
+
+Esta persistencia no comparte productos entre navegadores, dispositivos o visitantes. El rol del JWT y la ocultación de precios son controles de interfaz de una demostración: los precios siguen en los datos locales. Para una tienda compartida hace falta un backend con inventario persistente, validación de permisos en el servidor y respuestas públicas que excluyan los precios cuando estén ocultos. Desactivar `useMockBackend` solo cambia la autenticación; no conecta automáticamente el inventario a una API.
+
+La lectura de Excel usa [read-excel-file](https://github.com/catamphetamine/read-excel-file), cargado bajo demanda. Las reglas de importación están en `features/admin`; el estado y las operaciones del inventario pertenecen a `features/catalog`.
 
 ## Carrito
 
@@ -111,19 +136,19 @@ For more information on using the Angular CLI, including detailed command refere
 ## Authentication demo
 
 Run `npm start` and open `/login`. Use `admin@example.com` with password `Admin123!`.
-Every route except `/login` requires a session, including the existing catalog and cart.
+The catalog is public. `/carrito` and `/profile` require a session; `/admin` additionally requires the `admin` role.
 The root and unknown routes redirect to `/catalogo`; `/profile` shows session details. Login without a return URL also opens the catalog.
 Opening a protected URL while signed out preserves its path and query in `returnUrl`.
 Open the account icon to the right of the cart for the dropdown menu. The account entry opens `/profile`; sign out clears the session. Reloading restores a valid token.
 
 The new authentication pages use Signal Forms, explicit OnPush, and external SCSS as requested for this feature. Existing storefront components keep their conventions.
-The mock uses one fixed demo JWT expiring in 2100 and delays both success and failure responses.
+The mock uses one fixed demo JWT with `role: "admin"`, expiring in 2100, and delays both success and failure responses. If a session was saved before roles were introduced, sign out and sign in again.
 `AuthService` validates token structure and expiry, clears expired sessions, and tolerates unavailable storage.
 The interceptor sends credentials only to the configured API, excluding login, and signs out on API 401 responses.
 
 Configuration lives in `src/app/core/config/app-config.ts` and is provided from `src/app/app.config.ts`.
 To connect a real backend, set `useMockBackend` to `false` and adjust `apiBaseUrl` there.
-The backend must implement `POST /auth/login` accepting `{ email, password }` and returning `{ accessToken }` with the documented user claims.
+The backend must implement `POST /auth/login` accepting `{ email, password }` and returning `{ accessToken }` with the documented user claims, including `role: "admin"` for administrators.
 This demo only decodes JWTs; it does not verify signatures or secure server resources. Production authorization must be enforced by the backend. Prefer httpOnly cookies in production, adapting the transport and session restoration accordingly.
 
 Run `npm run check` for formatting, lint, unit tests, and the production build.

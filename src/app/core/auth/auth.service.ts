@@ -23,6 +23,7 @@ export class AuthService {
     const user = this.user();
     return user !== null && !isTokenExpired(user);
   });
+  readonly isAdmin = computed(() => this.isAuthenticated() && this.user()?.role === 'admin');
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.expiryTimer));
     let stored: string | null;

@@ -1,20 +1,113 @@
-import { Injectable, computed, resource } from '@angular/core';
-import { Product } from '../models/product';
+import { DestroyRef, Injectable, computed, inject, resource, signal } from '@angular/core';
+import { AuthService } from '../../../core/auth/auth.service';
+import { CATALOG_COPY } from '../catalog.copy';
+import { RestockEntry } from '../models/restock-entry';
+import {
+  Inventory,
+  INVENTORY_STORAGE_KEY,
+  INVENTORY_VERSION,
+  NEW_PRODUCT_IMAGE,
+  isRestockEntry,
+  isStock,
+  normalizeProductName,
+  parseInventory,
+} from '../models/inventory';
+
 @Injectable({ providedIn: 'root' })
 export class Catalog {
-  private readonly productsResource = resource({
-    loader: async ({ abortSignal }): Promise<readonly Product[]> => {
+  private readonly auth = inject(AuthService);
+  private readonly restoreWarningState = signal(false);
+  private storageSnapshot: string | null = null;
+  private readonly inventoryResource = resource({
+    loader: async ({ abortSignal }): Promise<Inventory> => {
       const { PRODUCTS } = await import('../data/products');
       abortSignal.throwIfAborted();
-      return PRODUCTS;
+      this.restoreWarningState.set(false);
+      try {
+        this.storageSnapshot = localStorage.getItem(INVENTORY_STORAGE_KEY);
+        if (this.storageSnapshot !== null) return parseInventory(this.storageSnapshot);
+      } catch {
+        this.restoreWarningState.set(true);
+      }
+      return { version: INVENTORY_VERSION, products: PRODUCTS, pricesVisible: true };
     },
   });
   readonly products = computed(() =>
-    this.productsResource.hasValue() ? this.productsResource.value() : [],
+    this.inventoryResource.hasValue() ? this.inventoryResource.value().products : [],
   );
-  readonly loading = this.productsResource.isLoading;
-  readonly error = this.productsResource.error;
+  readonly pricesVisible = computed(
+    () => this.inventoryResource.hasValue() && this.inventoryResource.value().pricesVisible,
+  );
+  readonly restoreWarning = this.restoreWarningState.asReadonly();
+  readonly loading = this.inventoryResource.isLoading;
+  readonly error = this.inventoryResource.error;
+
+  constructor() {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === INVENTORY_STORAGE_KEY || event.key === null) this.retry();
+    };
+    window.addEventListener('storage', onStorage);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('storage', onStorage));
+  }
+
+  restock(entries: readonly RestockEntry[]): void {
+    const inventory = this.writableInventory();
+    if (!entries.length) throw new Error('EMPTY_IMPORT');
+    const names = new Set<string>();
+    const products = new Map(
+      inventory.products.map((product) => [normalizeProductName(product.name), product]),
+    );
+    for (const entry of entries) {
+      if (!isRestockEntry(entry)) throw new Error('INVALID_IMPORT');
+      const key = normalizeProductName(entry.name);
+      if (names.has(key)) throw new Error('DUPLICATE_PRODUCT');
+      names.add(key);
+      const existing = products.get(key);
+      const stock = (existing?.stock ?? 0) + entry.quantity;
+      if (!isStock(stock)) throw new Error('INVALID_STOCK');
+      products.set(
+        key,
+        existing
+          ? { ...existing, stock, price: entry.price }
+          : {
+              id: crypto.randomUUID(),
+              name: entry.name.trim().replace(/\s+/g, ' '),
+              description: CATALOG_COPY.newDescription,
+              category: CATALOG_COPY.newCategory,
+              image: NEW_PRODUCT_IMAGE,
+              price: entry.price,
+              stock,
+              isNew: true,
+            },
+      );
+    }
+    this.save({ ...inventory, products: [...products.values()] });
+  }
+
+  setPricesVisible(pricesVisible: boolean): void {
+    this.save({ ...this.writableInventory(), pricesVisible });
+  }
+
   retry(): void {
-    this.productsResource.reload();
+    this.inventoryResource.reload();
+  }
+
+  private writableInventory(): Inventory {
+    if (!this.auth.validateSession() || !this.auth.isAdmin()) throw new Error('ADMIN_REQUIRED');
+    if (this.loading() || this.error() || !this.inventoryResource.hasValue())
+      throw new Error('CATALOG_NOT_READY');
+    return this.inventoryResource.value();
+  }
+
+  private save(inventory: Inventory): void {
+    if (localStorage.getItem(INVENTORY_STORAGE_KEY) !== this.storageSnapshot) {
+      this.retry();
+      throw new Error('INVENTORY_CHANGED');
+    }
+    const serialized = JSON.stringify(inventory);
+    localStorage.setItem(INVENTORY_STORAGE_KEY, serialized);
+    this.storageSnapshot = serialized;
+    this.inventoryResource.set(inventory);
+    this.restoreWarningState.set(false);
   }
 }

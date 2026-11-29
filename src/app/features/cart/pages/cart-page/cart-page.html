@@ -32,12 +32,14 @@
           />
           <div class="cart__details">
             <h2>{{ line.product.name }}</h2>
-            <p>
-              {{
-                line.product.price
-                  | currency: config.currency : config.currencyLabel : '1.2-2' : config.locale
-              }}
-            </p>
+            @if (cart.pricesVisible()) {
+              <p>
+                {{
+                  line.product.price
+                    | currency: config.currency : config.currencyLabel : '1.2-2' : config.locale
+                }}
+              </p>
+            }
             <p>{{ copy.available }} {{ line.available }}</p>
             <div class="cart__actions">
               <app-icon-button
@@ -60,12 +62,14 @@
               />
             </div>
           </div>
-          <p class="cart__subtotal">
-            {{ copy.subtotal }}<br />{{
-              line.subtotal
-                | currency: config.currency : config.currencyLabel : '1.2-2' : config.locale
-            }}
-          </p>
+          @if (cart.pricesVisible()) {
+            <p class="cart__subtotal">
+              {{ copy.subtotal }}<br />{{
+                line.subtotal
+                  | currency: config.currency : config.currencyLabel : '1.2-2' : config.locale
+              }}
+            </p>
+          }
         </article>
       } @empty {
         <section class="cart__empty">
@@ -84,13 +88,17 @@
     @if (cart.count() > 0) {
       <footer class="cart__summary">
         <app-icon-button icon="clear" [label]="copy.clear" (activated)="clear()" />
-        <p>
-          {{ copy.total }}:
-          <strong>{{
-            cart.total()
-              | currency: config.currency : config.currencyLabel : '1.2-2' : config.locale
-          }}</strong>
-        </p>
+        @if (cart.pricesVisible()) {
+          <p>
+            {{ copy.total }}:
+            <strong>{{
+              cart.total()
+                | currency: config.currency : config.currencyLabel : '1.2-2' : config.locale
+            }}</strong>
+          </p>
+        } @else {
+          <p>{{ copy.hiddenPrice }}</p>
+        }
       </footer>
     }
   }

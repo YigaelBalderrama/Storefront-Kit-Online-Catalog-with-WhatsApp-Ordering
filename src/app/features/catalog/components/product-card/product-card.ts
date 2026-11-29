@@ -14,6 +14,7 @@ import { Product } from '../../models/product';
 export class ProductCard {
   readonly product = input.required<Product>();
   readonly priority = input(false);
+  readonly pricesVisible = input(true);
   readonly addToCart = output<string>();
   protected readonly config = STORE_CONFIG;
   protected readonly copy = CATALOG_COPY;
