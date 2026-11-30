@@ -1,4 +1,5 @@
 <main class="event-page" aria-label="Eventos">
+  <a mat-flat-button class="event-page__create" routerLink="/eventos/crear"> Crear evento </a>
   <ul class="event-page__grid" role="list">
     @for (event of events(); track event.id + event.days + event.image) {
       <li class="event-page__item" role="listitem">

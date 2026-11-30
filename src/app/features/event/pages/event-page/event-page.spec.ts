@@ -1,11 +1,15 @@
 import { Provider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Event } from '../../models/event';
 import { EventService } from '../../services/event';
 import { EventPage } from './event-page';
 
 async function createPage(providers: Provider[] = []) {
-  await TestBed.configureTestingModule({ imports: [EventPage], providers }).compileComponents();
+  await TestBed.configureTestingModule({
+    imports: [EventPage],
+    providers: [provideRouter([]), ...providers],
+  }).compileComponents();
   const fixture = TestBed.createComponent(EventPage);
   await fixture.whenStable();
   return fixture;

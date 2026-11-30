@@ -17,6 +17,12 @@
   list-style: none;
 }
 
+.event-page__create {
+  display: inline-flex;
+  margin-block-end: var(--space-lg);
+  min-block-size: var(--control-min-size);
+}
+
 .event-page__item {
   min-inline-size: 0;
 }

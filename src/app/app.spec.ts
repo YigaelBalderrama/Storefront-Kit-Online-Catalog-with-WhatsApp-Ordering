@@ -160,7 +160,10 @@ describe('Features / Events', () => {
 
   describe('EventPage', () => {
     beforeEach(async () => {
-      await TestBed.configureTestingModule({ imports: [EventPage] }).compileComponents();
+      await TestBed.configureTestingModule({
+        imports: [EventPage],
+        providers: [provideRouter([])],
+      }).compileComponents();
     });
 
     it('creates', async () => {

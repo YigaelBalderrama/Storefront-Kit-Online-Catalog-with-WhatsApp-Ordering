@@ -43,6 +43,10 @@ export class EventService {
     return this.getAll().find((event) => event.id === id);
   }
 
+  add(event: Event): void {
+    this.#events.update((events) => [event, ...events]);
+  }
+
   getAllSpecial(): readonly Event[] {
     return Array.isArray(this.#specialEvents()) ? this.#specialEvents() : [];
   }

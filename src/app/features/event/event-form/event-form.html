@@ -1,0 +1,82 @@
+<main class="event-form-page">
+  <mat-card class="event-form" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Crear evento</mat-card-title>
+      <mat-card-subtitle>Completa los datos del evento.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <form class="event-form__fields" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre del evento</mat-label>
+          <input matInput formControlName="id" maxlength="80" autocomplete="off" />
+          @if (isInvalid('id')) {
+            <mat-error>Escribe el nombre del evento.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Días</mat-label>
+          <input matInput formControlName="days" maxlength="80" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="event-form__description">
+          <mat-label>Descripción</mat-label>
+          <textarea matInput formControlName="description" rows="5"></textarea>
+          @if (isInvalid('description')) {
+            <mat-error>Escribe una descripción de al menos 3 caracteres.</mat-error>
+          }
+        </mat-form-field>
+
+        <section class="event-form__image-section" aria-labelledby="event-image-heading">
+          <h2 class="event-form__section-title" id="event-image-heading">Imagen del evento</h2>
+          <mat-radio-group
+            class="event-form__image-grid"
+            formControlName="image"
+            aria-labelledby="event-image-heading"
+          >
+            @for (image of eventImages; track image.id) {
+              <mat-radio-button
+                class="event-form__image-choice"
+                [value]="image.src"
+                [class.event-form__image-choice--motion]="allowsMotion()"
+              >
+                <span class="event-form__image-card">
+                  <span class="event-form__image-frame">
+                    <img
+                      class="event-form__image"
+                      [ngSrc]="image.src"
+                      width="200"
+                      height="150"
+                      [alt]="image.alt"
+                    />
+                    <span
+                      class="event-form__image-shade"
+                      [class.event-form__image-shade--selected]="
+                        form.controls.image.value === image.src
+                      "
+                      aria-hidden="true"
+                    >
+                      <mat-icon>check</mat-icon>
+                    </span>
+                  </span>
+                  <span class="event-form__image-label">{{ image.alt }}</span>
+                </span>
+              </mat-radio-button>
+            }
+          </mat-radio-group>
+          @if (isInvalid('image')) {
+            <p class="event-form__image-error" role="alert">Elige una imagen para el evento.</p>
+          }
+        </section>
+
+        <div class="event-form__actions">
+          <button mat-button type="button" (click)="cancel()">Cancelar</button>
+          <button mat-flat-button type="submit">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            Crear evento
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</main>
