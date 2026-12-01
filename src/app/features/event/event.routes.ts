@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
 import { EVENT_COPY } from './event.copy';
+import { adminGuard } from '../../core/auth/admin.guard';
 export const eventRoutes: Routes = [
   {
     path: 'crear',
-    title: 'Crear evento',
+    title: EVENT_COPY.create,
+    canActivate: [adminGuard],
     loadComponent: () => import('./event-form/event-form').then((m) => m.EventForm),
   },
   {

@@ -1,3 +1,4 @@
+import { formatEventDays } from './features/event/mappers/event-days';
 import { signal } from '@angular/core';
 import { AuthService } from './core/auth/auth.service';
 import { provideAppConfig } from './core/config/app-config';
@@ -155,8 +156,10 @@ describe('Features / Events', () => {
       await fixture.whenStable();
 
       const element: HTMLElement = fixture.nativeElement;
-      expect(element.querySelector('h2')?.textContent?.trim()).toBe(event.id);
-      expect(element.querySelector('mat-card-subtitle')?.textContent).toContain(event.days);
+      expect(element.querySelector('h2')?.textContent?.trim()).toBe(event.name);
+      expect(element.querySelector('mat-card-subtitle')?.textContent).toContain(
+        formatEventDays(event.days),
+      );
       expect(element.querySelector('mat-card-content')?.textContent).toContain(event.description);
       expect(
         element.querySelector<HTMLImageElement>('.event-card__logo')?.getAttribute('src'),
@@ -173,7 +176,7 @@ describe('Features / Events', () => {
         '.event-card__image',
       );
       expect(image?.getAttribute('src')).toBe(event.image);
-      expect(image?.getAttribute('alt')).toContain(event.id);
+      expect(image?.getAttribute('alt')).toContain(event.name);
     });
 
     it('shows the placeholder when the event has no main image', async () => {
@@ -196,8 +199,10 @@ describe('Features / Events', () => {
       await fixture.whenStable();
 
       const element: HTMLElement = fixture.nativeElement;
-      expect(element.querySelector('h2')?.textContent?.trim()).toBe(EVENTS[1].id);
-      expect(element.querySelector('mat-card-subtitle')?.textContent).toContain(EVENTS[1].days);
+      expect(element.querySelector('h2')?.textContent?.trim()).toBe(EVENTS[1].name);
+      expect(element.querySelector('mat-card-subtitle')?.textContent).toContain(
+        formatEventDays(EVENTS[1].days),
+      );
     });
   });
 
@@ -205,7 +210,13 @@ describe('Features / Events', () => {
     beforeEach(async () => {
       await TestBed.configureTestingModule({
         imports: [EventPage],
-        providers: [provideRouter([])],
+        providers: [
+          provideRouter([]),
+          {
+            provide: AuthService,
+            useValue: { isAdmin: () => false, validateSession: () => false },
+          },
+        ],
       }).compileComponents();
     });
 
@@ -222,24 +233,19 @@ describe('Features / Events', () => {
 
       expect(
         (fixture.nativeElement as HTMLElement).querySelectorAll('.event-page__grid app-event-card'),
-      ).toHaveLength(EVENTS.length);
+      ).toHaveLength(EVENTS.length + TestBed.inject(EventService).specialCount());
     });
 
-    it('passes the first and last events to their cards', async () => {
+    it('renders every regular and special event exactly once', async () => {
       const fixture = TestBed.createComponent(EventPage);
       await fixture.whenStable();
-
       const cards = (fixture.nativeElement as HTMLElement).querySelectorAll(
         '.event-page__grid app-event-card',
       );
-      const firstCard = cards[0];
-      const lastCard = cards[cards.length - 1];
-
-      expect(firstCard?.querySelector('h2')?.textContent?.trim()).toBe(EVENTS[0].id);
-      expect(firstCard?.querySelector('mat-card-subtitle')?.textContent).toContain(EVENTS[0].days);
-      expect(lastCard?.querySelector('h2')?.textContent?.trim()).toBe(EVENTS[EVENTS.length - 1].id);
-      expect(lastCard?.querySelector('mat-card-subtitle')?.textContent).toContain(
-        EVENTS[EVENTS.length - 1].days,
+      const names = [...cards].map((card) => card.querySelector('h2')?.textContent?.trim()).sort();
+      const service = TestBed.inject(EventService);
+      expect(names).toEqual(
+        [...service.events(), ...service.specialEvents()].map((event) => event.name).sort(),
       );
     });
 

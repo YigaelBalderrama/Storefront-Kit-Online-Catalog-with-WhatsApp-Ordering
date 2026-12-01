@@ -3,7 +3,7 @@
     <img
       class="event-card__image"
       [src]="event().image"
-      [alt]="'Imagen del evento ' + event().id"
+      [alt]="'Imagen del evento ' + event().name"
     />
   } @else {
     <div class="event-card__placeholder">
@@ -16,13 +16,13 @@
       mat-card-avatar
       class="event-card__logo"
       [src]="event().imageLogo"
-      [alt]="'Logotipo de ' + event().id"
+      [alt]="'Logotipo de ' + event().name"
     />
-    <h2 mat-card-title class="event-card__title">{{ event().id }}</h2>
+    <h2 mat-card-title class="event-card__title">{{ event().name }}</h2>
     <mat-card-subtitle class="event-card__days">
       <mat-icon class="event-card__days-icon" aria-hidden="true">event</mat-icon>
-      @if (event().days) {
-        <span>{{ event().days }}</span>
+      @if (daysLabel()) {
+        <span>{{ daysLabel() }}</span>
       } @else {
         <span>{{ copy.noDate }}</span>
       }
@@ -30,6 +30,17 @@
   </mat-card-header>
 
   <mat-card-content class="event-card__content">
+    @if (nextDate()) {
+      <p>{{ nextDate() }}</p>
+    }
+    <p class="event-card__time">
+      @if (event().time; as time) {
+        {{ copy.time }}: {{ time }}
+      } @else {
+        {{ copy.noTime }}
+      }
+    </p>
+    <p>{{ copy.format }}: {{ copy.formats[event().format] }}</p>
     <p class="event-card__description">{{ event().description }}</p>
   </mat-card-content>
 </mat-card>

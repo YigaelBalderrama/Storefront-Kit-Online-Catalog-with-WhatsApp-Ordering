@@ -2,10 +2,14 @@ import { Provider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Event } from '../../models/event';
 import { EventService } from '../../services/event';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { SpecialEvents } from './special-events';
 
 async function createSpecialEvents(providers: Provider[] = []) {
-  await TestBed.configureTestingModule({ imports: [SpecialEvents], providers }).compileComponents();
+  await TestBed.configureTestingModule({
+    imports: [SpecialEvents],
+    providers: [{ provide: AuthService, useValue: { isAdmin: () => false } }, ...providers],
+  }).compileComponents();
   const fixture = TestBed.createComponent(SpecialEvents);
   await fixture.whenStable();
   return fixture;

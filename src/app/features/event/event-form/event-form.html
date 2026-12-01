@@ -1,34 +1,63 @@
 <main class="event-form-page">
   <mat-card class="event-form" appearance="outlined">
     <mat-card-header>
-      <mat-card-title>Crear evento</mat-card-title>
-      <mat-card-subtitle>Completa los datos del evento.</mat-card-subtitle>
+      <mat-card-title>{{ copy.create }}</mat-card-title>
+      <mat-card-subtitle>{{ copy.formDescription }}</mat-card-subtitle>
     </mat-card-header>
     <mat-card-content>
       <form class="event-form__fields" [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <mat-form-field appearance="outline">
-          <mat-label>Nombre del evento</mat-label>
-          <input matInput formControlName="id" maxlength="80" autocomplete="off" />
-          @if (isInvalid('id')) {
-            <mat-error>Escribe el nombre del evento.</mat-error>
+        <div class="event-form__schedule">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ copy.name }}</mat-label>
+            <input matInput formControlName="name" [maxlength]="nameMaxLength" autocomplete="off" />
+            @if (isInvalid('name')) {
+              <mat-error>{{ copy.invalidName }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ copy.daysLabel }}</mat-label>
+            <mat-select formControlName="days" multiple>
+              <mat-select-trigger>
+                <span class="event-form__selected-days">{{ selectedDaysLabel() }}</span>
+              </mat-select-trigger>
+              @for (day of weekdays; track day) {
+                <mat-option [value]="day">{{ copy.weekdays[day] }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>{{ copy.daysHint }}</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ copy.time }}</mat-label>
+            <input matInput type="time" formControlName="time" required />
+            <mat-hint>{{ copy.timeHint }}</mat-hint>
+            @if (isInvalid('time')) {
+              <mat-error>{{ copy.invalidTime }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ copy.format }}</mat-label>
+          <mat-select formControlName="format" required>
+            @for (format of formats; track format) {
+              <mat-option [value]="format">{{ copy.formats[format] }}</mat-option>
+            }
+          </mat-select>
+          @if (isInvalid('format')) {
+            <mat-error>{{ copy.invalidFormat }}</mat-error>
           }
         </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Días</mat-label>
-          <input matInput formControlName="days" maxlength="80" />
-        </mat-form-field>
-
         <mat-form-field appearance="outline" class="event-form__description">
-          <mat-label>Descripción</mat-label>
+          <mat-label>{{ copy.description }}</mat-label>
           <textarea matInput formControlName="description" rows="5"></textarea>
           @if (isInvalid('description')) {
-            <mat-error>Escribe una descripción de al menos 3 caracteres.</mat-error>
+            <mat-error>{{ copy.invalidDescription }}</mat-error>
           }
         </mat-form-field>
 
         <section class="event-form__image-section" aria-labelledby="event-image-heading">
-          <h2 class="event-form__section-title" id="event-image-heading">Imagen del evento</h2>
+          <h2 class="event-form__section-title" id="event-image-heading">{{ copy.image }}</h2>
           <mat-radio-group
             class="event-form__image-grid"
             formControlName="image"
@@ -65,15 +94,18 @@
             }
           </mat-radio-group>
           @if (isInvalid('image')) {
-            <p class="event-form__image-error" role="alert">Elige una imagen para el evento.</p>
+            <p class="event-form__image-error" role="alert">{{ copy.invalidImage }}</p>
           }
         </section>
 
+        @if (saveError()) {
+          <p class="event-form__image-error" role="alert">{{ saveError() }}</p>
+        }
         <div class="event-form__actions">
-          <button mat-button type="button" (click)="cancel()">Cancelar</button>
-          <button mat-flat-button type="submit">
+          <button mat-button type="button" (click)="cancel()">{{ copy.cancel }}</button>
+          <button mat-flat-button type="submit" [disabled]="saving()">
             <mat-icon aria-hidden="true">add</mat-icon>
-            Crear evento
+            {{ saving() ? copy.saving : copy.create }}
           </button>
         </div>
       </form>

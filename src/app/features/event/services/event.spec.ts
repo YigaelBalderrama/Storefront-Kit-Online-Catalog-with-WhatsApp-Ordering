@@ -1,15 +1,47 @@
 import { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AuthService } from '../../../core/auth/auth.service';
 import { EVENTS } from '../data/events';
 import { SPECIAL_EVENTS } from '../data/specialEvents';
 import { EventService, EVENTS_SOURCE, SPECIAL_EVENTS_SOURCE } from './event';
 
 function createService(providers: Provider[] = []): EventService {
-  TestBed.configureTestingModule({ providers: [EventService, ...providers] });
+  TestBed.configureTestingModule({
+    providers: [
+      EventService,
+      { provide: AuthService, useValue: { validateSession: () => true, isAdmin: () => true } },
+      ...providers,
+    ],
+  });
   return TestBed.inject(EventService);
 }
 
 describe('EventService', () => {
+  it('requires a valid administrator session for writes', () => {
+    const service = createService([
+      { provide: AuthService, useValue: { validateSession: () => true, isAdmin: () => false } },
+    ]);
+    expect(() => service.add({ ...EVENTS[0], time: '14:30' })).toThrow('ADMIN_REQUIRED');
+    expect(service.count()).toBe(EVENTS.length);
+  });
+
+  it('rejects an expired session even if its cached role is administrator', () => {
+    const service = createService([
+      { provide: AuthService, useValue: { validateSession: () => false, isAdmin: () => true } },
+    ]);
+    expect(() => service.add({ ...EVENTS[0], time: '14:30' })).toThrow('ADMIN_REQUIRED');
+  });
+
+  it('validates time and creates stable unique identities for events with the same name', () => {
+    const service = createService();
+    expect(() => service.add({ ...EVENTS[0], time: '25:00' })).toThrow('INVALID_EVENT');
+    expect(() => service.add({ ...EVENTS[0], time: undefined })).toThrow('INVALID_EVENT');
+    service.add({ ...EVENTS[0], time: '14:30' });
+    service.add({ ...EVENTS[0], time: '15:30' });
+    expect(service.events()[0].id).not.toBe(service.events()[1].id);
+    expect(service.events()[0].time).toBe('15:30');
+    expect(service.count()).toBe(EVENTS.length + 2);
+  });
   it('creates', () => {
     expect(createService()).toBeTruthy();
   });

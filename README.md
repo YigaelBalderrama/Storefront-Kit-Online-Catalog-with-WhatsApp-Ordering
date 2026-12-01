@@ -44,6 +44,18 @@ Esta persistencia no comparte productos entre navegadores, dispositivos o visita
 
 La lectura de Excel usa [read-excel-file](https://github.com/catamphetamine/read-excel-file), cargado bajo demanda. Las reglas de importación están en `features/admin`; el estado y las operaciones del inventario pertenecen a `features/catalog`.
 
+## Eventos
+
+El icono de calendario (`mat-icon` con `event`) abre `/eventos` para visitantes y usuarios. Solo una cuenta con rol `admin` ve **Crear evento**; `/eventos/crear` y la operación de creación también validan ese permiso. Si la sesión vence antes de guardar, el formulario conserva los datos y muestra el error.
+
+El formulario alinea nombre, días y hora en una cuadrícula que se adapta al contenedor. **Días** permite seleccionar varios días de lunes a domingo. **Hora** es obligatoria, usa formato de 24 horas y se aplica a todos los días elegidos en la zona `America/La_Paz`, configurada en `store.config.ts`. **Formato** es obligatorio y permite clasificar el evento para los filtros. Los días se almacenan como una lista tipada, y cada evento nuevo recibe un identificador único independiente de su nombre. Sin días seleccionados aparece «Fecha sin confirmar».
+
+La agenda ordena por la próxima realización, no por la fecha de creación. Muestra primero **Eventos de hoy**, luego **Próximos eventos** y finalmente los que tienen el día por confirmar. Los eventos se repiten semanalmente: una vez transcurrido el minuto de inicio, se busca el siguiente día seleccionado, incluso si corresponde a la próxima semana. Los eventos existentes sin hora conservan «Hora por confirmar» y se colocan después de los horarios conocidos de ese día. La agenda se actualiza cada minuto y al volver a la pestaña.
+
+Los filtros se combinan y se comparten mediante `dia` y `formato`, por ejemplo `/eventos?dia=friday&formato=duel`. `dia=today` muestra únicamente las próximas realizaciones de hoy; `dia` también admite los nombres de los días en inglés. Sin parámetros se muestran todos. Los valores desconocidos usan la opción «Todos» y **Limpiar filtros** elimina ambas selecciones. Los mismos filtros se aplican a los eventos especiales.
+
+Los eventos creados se conservan durante la sesión de la aplicación. Esta sigue siendo una demostración local: los permisos deben validarse también en el servidor al conectar un backend.
+
 ## Carrito
 
 La ruta `/carrito` permite aumentar o reducir cantidades, eliminar productos y vaciar el carrito. El enlace del catálogo muestra el número total de unidades.

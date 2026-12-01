@@ -2,6 +2,17 @@
   <nav class="store-header__navigation" [attr.aria-label]="copy.navigation">
     <a class="store-header__brand" routerLink="/catalogo">{{ copy.brand }}</a>
     <div class="store-header__actions">
+      <a
+        mat-icon-button
+        class="store-header__action"
+        routerLink="/eventos"
+        routerLinkActive="store-header__action--active"
+        ariaCurrentWhenActive="page"
+        [attr.aria-label]="copy.event"
+        [matTooltip]="copy.event"
+      >
+        <mat-icon>event</mat-icon>
+      </a>
       @if (admin()) {
         <a
           mat-icon-button

@@ -19,8 +19,29 @@
 
 .event-page__create {
   display: inline-flex;
-  margin-block-end: var(--space-lg);
   min-block-size: var(--control-min-size);
+}
+
+.event-page__heading,
+.event-page__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+.event-page__heading {
+  justify-content: space-between;
+}
+.event-page__filters > mat-form-field {
+  flex: 1 1 var(--event-field-min);
+  min-inline-size: 0;
+}
+.event-page__heading > *,
+.event-page__filters > * {
+  min-inline-size: 0;
+}
+.event-page__section {
+  margin-block-start: var(--space-lg);
 }
 
 .event-page__item {

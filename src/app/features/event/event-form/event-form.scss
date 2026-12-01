@@ -15,9 +15,20 @@
 
 .event-form__fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
   padding-block-start: var(--space-lg);
+}
+
+.event-form__schedule {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--event-field-min)), 1fr));
+  align-items: start;
+  gap: var(--space-md);
+}
+
+.event-form__schedule > * {
+  min-inline-size: 0;
 }
 
 .event-form__description,
@@ -25,6 +36,15 @@
 .event-form__actions {
   min-inline-size: 0;
   grid-column: 1 / -1;
+}
+
+.event-form__fields > * {
+  min-inline-size: 0;
+}
+
+.event-form__selected-days {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .event-form__image-section {

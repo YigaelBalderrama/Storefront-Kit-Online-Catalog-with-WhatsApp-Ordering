@@ -1,15 +1,20 @@
 import { Event } from '../models/event';
 export const SPECIAL_EVENTS: readonly Event[] = [
   {
-    id: 'Magic the gathering',
+    id: 'magic-prerelease',
+    name: 'Magic the gathering',
+    format: 'prerelease',
+    days: [],
     imageLogo: '/images/mtgLogo.svg',
     description: 'Prerealese',
     image: '/images/mtgLorwyn.svg',
   },
   {
-    id: 'Pokemon',
+    id: 'pokemon-league',
+    name: 'Pokemon',
+    format: 'league',
     imageLogo: '/images/pokemonLogo.svg',
-    days: 'MIERCOLES',
+    days: ['wednesday'],
     description: 'Liga Pokemon',
     image: '/images/pokemonLeague.svg',
   },

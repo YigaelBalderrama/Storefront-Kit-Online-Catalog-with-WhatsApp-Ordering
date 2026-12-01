@@ -12,7 +12,7 @@ describe('StoreHeader event link', () => {
       imports: [StoreHeader],
       providers: [
         provideRouter(routes),
-        { provide: AuthService, useValue: { validateSession: () => true } },
+        { provide: AuthService, useValue: { validateSession: () => true, isAdmin: () => false } },
       ],
     }).compileComponents();
   });
@@ -42,5 +42,20 @@ describe('StoreHeader event link', () => {
 
     expect(TestBed.inject(Router).url).toBe('/eventos');
     expect(eventsLink?.classList.contains('store-header__action--active')).toBe(true);
+    expect(eventsLink?.getAttribute('aria-current')).toBe('page');
   });
+
+  it.each([false, true])(
+    'shows the Material event icon when authenticated=%s',
+    async (authenticated) => {
+      const fixture = await createHeader();
+      fixture.componentRef.setInput('authenticated', authenticated);
+      fixture.componentRef.setInput('admin', false);
+      await fixture.whenStable();
+      const link = (fixture.nativeElement as HTMLElement).querySelector('a[aria-label="Eventos"]');
+      expect(link?.querySelector('mat-icon')?.textContent?.trim()).toBe('event');
+      expect(link?.querySelector('svg')).toBeNull();
+      expect(link?.classList.contains('store-header__action')).toBe(true);
+    },
+  );
 });
