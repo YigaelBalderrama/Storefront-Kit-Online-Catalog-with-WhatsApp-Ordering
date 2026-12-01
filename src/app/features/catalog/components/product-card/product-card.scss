@@ -57,3 +57,11 @@
 .product-card__stock--empty {
   color: var(--muted);
 }
+.product-card__new {
+  align-self: flex-start;
+  padding-inline: var(--space-sm);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--surface);
+  font-size: var(--font-small);
+}

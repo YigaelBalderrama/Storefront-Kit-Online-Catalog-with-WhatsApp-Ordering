@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
+import { adminGuard } from './core/auth/admin.guard';
 import { guestGuard } from './core/auth/guest.guard';
 export const routes: Routes = [
   {
@@ -9,11 +10,11 @@ export const routes: Routes = [
   },
   {
     path: '',
-    canActivateChild: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'catalogo' },
       {
         path: 'profile',
+        canActivate: [authGuard],
         loadComponent: () =>
           import('./features/profile/pages/profile/profile').then((m) => m.Profile),
       },
@@ -24,11 +25,18 @@ export const routes: Routes = [
       },
       {
         path: 'carrito',
+        canActivate: [authGuard],
         loadChildren: () => import('./features/cart/cart.routes').then((m) => m.cartRoutes),
       },
       {
         path: 'eventos',
         loadChildren: () => import('./features/event/event.routes').then((m) => m.eventRoutes),
+      },
+      {
+        path: 'admin',
+        canActivate: [adminGuard],
+        canActivateChild: [adminGuard],
+        loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
       },
       { path: '**', redirectTo: 'catalogo' },
     ],

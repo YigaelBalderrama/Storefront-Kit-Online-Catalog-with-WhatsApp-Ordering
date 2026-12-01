@@ -1,0 +1,143 @@
+<main class="admin">
+  <header class="admin__heading">
+    <h1>{{ copy.title }}</h1>
+    <a mat-button routerLink="/catalogo">{{ copy.back }}</a>
+  </header>
+  <p role="status">{{ message() }}</p>
+  @if (saveError()) {
+    <p class="admin__error" role="alert">{{ saveError() }}</p>
+  }
+  @if (catalog.loading()) {
+    <p role="status">{{ copy.loading }}</p>
+  } @else if (catalog.error()) {
+    <section role="alert">
+      <p>{{ copy.loadError }}</p>
+      <button mat-button type="button" (click)="catalog.retry()">{{ copy.retry }}</button>
+    </section>
+  } @else {
+    @if (catalog.restoreWarning()) {
+      <p role="status">{{ copy.restored }}</p>
+    }
+    <section class="admin__panel" aria-labelledby="visibility-heading">
+      <h2 id="visibility-heading">{{ copy.visibility }}</h2>
+      <mat-slide-toggle
+        [checked]="catalog.pricesVisible()"
+        [disabled]="saving()"
+        (change)="togglePrices($event)"
+      >
+        {{ copy.showPrices }}
+      </mat-slide-toggle>
+      <p>{{ copy.visibilityHelp }}</p>
+    </section>
+    <section
+      class="admin__panel"
+      aria-labelledby="import-heading"
+      [attr.aria-busy]="imported.isLoading()"
+    >
+      <h2 id="import-heading">{{ copy.importTitle }}</h2>
+      <p>{{ copy.instructions }}</p>
+      <p>{{ copy.rules }}</p>
+      <p id="import-limits">{{ copy.limits }}</p>
+      <div class="admin__actions">
+        <a mat-stroked-button [href]="importConfig.templateUrl" download>{{ copy.template }}</a>
+      </div>
+      <label class="admin__file-label" for="inventory-file">{{ copy.file }}</label>
+      <input
+        #fileInput
+        class="admin__file"
+        id="inventory-file"
+        type="file"
+        accept=".xlsx"
+        aria-describedby="import-limits"
+        [disabled]="saving()"
+        (change)="selectFile($event)"
+      />
+      @if (file(); as selected) {
+        <p>{{ selected.name }}</p>
+        <button mat-button type="button" [disabled]="saving()" (click)="discard()">
+          {{ copy.cancel }}
+        </button>
+      } @else {
+        <p>{{ copy.noFile }}</p>
+      }
+      @if (imported.isLoading()) {
+        <p role="status">{{ copy.reading }}</p>
+      }
+      @if (readError()) {
+        <div class="admin__error" role="alert">
+          <p>{{ readError() }}</p>
+          <button mat-button type="button" (click)="imported.reload()">{{ copy.retry }}</button>
+        </div>
+      }
+      @if (result(); as importedResult) {
+        @if (importedResult.issues.length || overflow()) {
+          <div class="admin__error" role="alert">
+            <p>{{ copy.invalid }}</p>
+            <ul>
+              @for (issue of importedResult.issues; track $index) {
+                <li>
+                  @if (issue.row) {
+                    {{ copy.row }} {{ issue.row }}:
+                  }
+                  {{ copy.errors[issue.code] }}
+                </li>
+              }
+              @if (overflow()) {
+                <li>{{ copy.errors.overflow }}</li>
+              }
+            </ul>
+          </div>
+        } @else {
+          <h3>{{ copy.preview }}</h3>
+          <p>{{ copy.previewHelp }}</p>
+          <p role="status">
+            {{ preview().length }} {{ copy.products }} · {{ newCount() }} {{ copy.created }} ·
+            {{ preview().length - newCount() }} {{ copy.updated }}
+          </p>
+          <ul class="admin__preview">
+            @for (entry of preview(); track entry.name) {
+              <li class="admin__entry">
+                <p class="admin__kind">
+                  {{ entry.isNew ? copy.newProduct : copy.existingProduct }}
+                </p>
+                <h4>{{ entry.name }}</h4>
+                <dl class="admin__values">
+                  <div>
+                    <dt>{{ copy.currentStock }}</dt>
+                    <dd>{{ entry.currentStock }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ copy.addedStock }}</dt>
+                    <dd>{{ entry.quantity }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ copy.finalStock }}</dt>
+                    <dd>{{ entry.finalStock }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ copy.price }}</dt>
+                    <dd>
+                      {{
+                        entry.price
+                          | currency
+                            : config.currency
+                            : config.currencyLabel
+                            : '1.2-2'
+                            : config.locale
+                      }}
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            }
+          </ul>
+          <div class="admin__actions">
+            <button mat-flat-button type="button" [disabled]="!canApply()" (click)="apply()">
+              {{ saving() ? copy.applying : copy.apply }}
+            </button>
+          </div>
+        }
+      }
+    </section>
+  }
+</main>

@@ -4,6 +4,7 @@ export interface AuthUser {
   name: string;
   iat: number;
   exp: number;
+  role?: 'admin' | 'customer';
 }
 export interface LoginResponse {
   accessToken: string;

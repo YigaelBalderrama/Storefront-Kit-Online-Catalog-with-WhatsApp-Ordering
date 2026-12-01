@@ -36,6 +36,7 @@ const testProducts: readonly Product[] = [
 async function createCatalogPage(products: readonly Product[] = testProducts) {
   const catalog = {
     products: signal(products),
+    pricesVisible: signal(true),
     loading: signal(false),
     error: signal<Error | undefined>(undefined),
     retry: vi.fn(),
@@ -56,6 +57,7 @@ describe('CatalogPage states', () => {
   it('shows loading, an accessible error with retry, and an empty catalog', async () => {
     const catalog = {
       products: signal<readonly Product[]>([]),
+      pricesVisible: signal(true),
       loading: signal(true),
       error: signal<Error | undefined>(undefined),
       retry: vi.fn(),

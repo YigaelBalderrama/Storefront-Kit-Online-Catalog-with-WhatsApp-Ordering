@@ -67,6 +67,7 @@ export class Cart {
     })),
   );
   readonly loading = this.catalog.loading;
+  readonly pricesVisible = this.catalog.pricesVisible;
   readonly error = this.catalog.error;
 
   constructor() {

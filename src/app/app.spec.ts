@@ -5,6 +5,10 @@ import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { Catalog } from './features/catalog';
+import { Cart } from './features/cart';
+import { MOCK_ACCESS_TOKEN } from './core/auth/mock-auth.fixture';
+import { Router } from '@angular/router';
 import { routes } from './app.routes';
 import { appConfig } from './app.config';
 import { EventCard } from './features/event/components/event-card/event-card';
@@ -29,7 +33,6 @@ describe('App', () => {
         }),
       ],
     }).compileComponents();
-    await TestBed.inject(AuthService).login('admin@example.com', 'Admin123!');
   });
 
   it('should create the app', () => {
@@ -38,7 +41,7 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('opens the protected catalog', async () => {
+  it('opens the public catalog without a session', async () => {
     const harness = await RouterTestingHarness.create('/catalogo');
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
@@ -87,6 +90,46 @@ describe('App', () => {
     await harness.navigateByUrl('/catalogo?seccion=');
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.querySelectorAll('app-product-card').length).toBe(0);
+  });
+  it('requires an administrator session and preserves the requested admin URL', async () => {
+    const harness = await RouterTestingHarness.create('/admin');
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/login?returnUrl=%2Fadmin');
+    await TestBed.inject(AuthService).login('admin@example.com', 'Admin123!');
+    await harness.navigateByUrl('/admin');
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
+      'Administrar catálogo',
+    );
+  });
+
+  it('rejects authenticated users without an administrator role', async () => {
+    const parts = MOCK_ACCESS_TOKEN.split('.');
+    const payload = JSON.parse(atob(parts[1]));
+    payload.role = 'customer';
+    parts[1] = btoa(JSON.stringify(payload)).replace(/=+$/, '');
+    localStorage.setItem('test-token', parts.join('.'));
+    const harness = await RouterTestingHarness.create('/admin');
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/catalogo');
+  });
+
+  it('hides catalog prices and cart totals when disabled by an administrator', async () => {
+    await TestBed.inject(AuthService).login('admin@example.com', 'Admin123!');
+    const harness = await RouterTestingHarness.create('/catalogo');
+    await harness.fixture.whenStable();
+    TestBed.inject(Catalog).setPricesVisible(false);
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement?.textContent).toContain('Precio a consultar');
+    expect(harness.routeNativeElement?.textContent).not.toMatch(/Bs/);
+    TestBed.inject(Cart).add('backpack');
+    await harness.navigateByUrl('/carrito');
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement?.textContent).toContain('Precios y total a consultar');
+    expect(harness.routeNativeElement?.textContent).not.toMatch(/Bs/);
+    TestBed.inject(Catalog).setPricesVisible(true);
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement?.textContent).toContain('Bs');
   });
 });
 

@@ -24,6 +24,7 @@ describe('Cart', () => {
           provide: Catalog,
           useValue: {
             products,
+            pricesVisible: signal(true),
             loading: signal(false),
             error: signal(undefined),
           },
