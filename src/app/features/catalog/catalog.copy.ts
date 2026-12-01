@@ -1,4 +1,8 @@
 export const CATALOG_COPY = {
+  new: 'Nuevo',
+  newCategory: 'Novedades',
+  newDescription: 'Nuevo producto disponible en nuestro catálogo.',
+  hiddenPrice: 'Precio a consultar',
   noSections: 'Selecciona una o más secciones',
   sections: 'Secciones',
   collapseSidebar: 'Contraer panel de secciones',

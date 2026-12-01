@@ -66,6 +66,7 @@
               <li>
                 <app-product-card
                   [product]="product"
+                  [pricesVisible]="catalog.pricesVisible()"
                   [priority]="index < priorityImageCount"
                   (addToCart)="add($event)"
                 />

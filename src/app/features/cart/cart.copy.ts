@@ -1,4 +1,5 @@
 export const CART_COPY = {
+  hiddenPrice: 'Precios y total a consultar.',
   title: 'Tu carrito',
   pageTitle: 'Carrito | Online Store',
   back: 'Seguir comprando',

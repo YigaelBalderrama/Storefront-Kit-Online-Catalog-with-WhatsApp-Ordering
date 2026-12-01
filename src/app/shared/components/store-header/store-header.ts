@@ -14,5 +14,7 @@ import { STORE_HEADER_COPY } from './store-header.copy';
 export class StoreHeader {
   readonly logout = output<void>();
   readonly count = input.required<number>();
+  readonly authenticated = input(false);
+  readonly admin = input(false);
   protected readonly copy = STORE_HEADER_COPY;
 }
