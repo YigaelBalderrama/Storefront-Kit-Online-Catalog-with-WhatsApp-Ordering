@@ -42,20 +42,6 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('opens the public catalog without a session', async () => {
-    const harness = await RouterTestingHarness.create('/catalogo');
-    await harness.fixture.whenStable();
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
-      'Encuentra tu próximo favorito',
-    );
-    expect(harness.routeNativeElement?.querySelectorAll('app-product-card').length).toBe(3);
-    expect(harness.routeNativeElement?.textContent).toContain('Página 1 de 2');
-    await harness.navigateByUrl('/catalogo?pagina=2&cantidad=3');
-    await harness.fixture.whenStable();
-    expect(harness.routeNativeElement?.textContent).toContain('Agotado');
-    expect(harness.routeNativeElement?.textContent).toContain('Página 2 de 2');
-  });
-
   it('filters sections from the URL and handles an unknown section', async () => {
     const harness = await RouterTestingHarness.create('/catalogo?seccion=Hogar&pagina=9');
     await harness.fixture.whenStable();

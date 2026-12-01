@@ -1,6 +1,23 @@
 export const ADMIN_COPY = {
+  imageTitle: 'Imágenes de productos sellados',
+  imageHelp:
+    'Busca cajas, sobres, mazos y colecciones por nombre y sección. Usa el nombre completo en inglés, incluida la expansión o su código. Se propone la coincidencia más cercana; comprueba la presentación y el idioma, o elige otra imagen antes de aplicar. Los precios y cantidades siempre vienen del Excel.',
+  imageSearch: 'Buscar imágenes',
+  imageLoading: 'Buscando imágenes de productos sellados…',
+  imageCancel: 'Cancelar búsqueda',
+  imageError:
+    'No se pudo completar la búsqueda. Conservamos el Excel para que puedas reintentar o importar sin cambiar las imágenes.',
+  imageRateLimit:
+    'El proveedor ha limitado las consultas. Espera un momento antes de reintentar; el Excel sigue disponible.',
+  imageFound: 'productos con imágenes sugeridas',
+  imageMissing: 'sin coincidencia; conservarán su imagen actual o la imagen genérica',
+  imageNoMatch:
+    'Sin coincidencia. Comprueba el nombre completo y la expansión en inglés. Se conservará la imagen actual o la genérica.',
+  imageChoice: 'Imagen sugerida',
+  imageKeep: 'Conservar imagen actual o genérica',
+  imageSource: 'Ver producto en TCGplayer · Imagen: TCGTracking',
   title: 'Administrar catálogo',
-  pageTitle: 'Administración | Online Store',
+  pageTitle: 'Administración | Dracarys Coffe & Games',
   back: 'Ver catálogo',
   visibility: 'Visibilidad de precios',
   showPrices: 'Mostrar precios al público',
@@ -8,7 +25,9 @@ export const ADMIN_COPY = {
   visibilitySaved: 'La visibilidad de los precios se guardó.',
   importTitle: 'Reponer inventario desde Excel',
   instructions:
-    'Usa la primera hoja de un archivo .xlsx con las columnas nombre del producto, cantidad y precio. Los nombres se comparan sin distinguir mayúsculas ni espacios adicionales.',
+    'Usa la primera hoja de un archivo .xlsx con las columnas nombre del producto, cantidad, precio y seccion. La sección determina dónde se muestra el producto: Magic the Gathering, Gundam Card Game o Pokemon TCG. Si la omites, se usa la sección de la imagen elegida o la actual; los nuevos sin imagen quedan en Novedades. Los nombres se comparan sin distinguir mayúsculas ni espacios adicionales.',
+  section: 'Sección',
+  defaultSection: 'Novedades',
   rules:
     'La cantidad se suma al stock actual; el precio reemplaza al anterior. Un nombre nuevo crea un producto con la etiqueta Nuevo. Usa cantidades enteras desde cero y precios desde cero con hasta dos decimales, sin separadores de miles.',
   limits:
@@ -45,6 +64,8 @@ export const ADMIN_COPY = {
   restored:
     'No se pudo restaurar el inventario guardado. Se muestran los productos de demostración.',
   errors: {
+    sectionHeader: 'Incluye la columna sección una sola vez.',
+    section: 'La sección debe ser Magic the Gathering, Gundam Card Game o Pokemon TCG.',
     format: 'Selecciona un archivo Excel .xlsx.',
     size: 'El archivo supera el límite de 5 MB.',
     read: 'No se pudo leer el archivo. Comprueba que sea un Excel válido y que no esté protegido con contraseña.',

@@ -1,4 +1,10 @@
-import { isPrice, isStock, normalizeProductName, RestockEntry } from '../../catalog';
+import {
+  isPrice,
+  isStock,
+  normalizeProductName,
+  parseCatalogSection,
+  RestockEntry,
+} from '../../catalog';
 import { ADMIN_IMPORT_CONFIG } from '../admin.config';
 import { ImportIssue, InventoryImport } from '../models/inventory-import';
 
@@ -24,6 +30,11 @@ export function parseImportRows(rows: readonly (readonly unknown[])[]): Inventor
   const [nameColumn, quantityColumn, priceColumn] = required.map((header) =>
     headers.indexOf(header),
   );
+  const sectionColumns = headers.flatMap((header, index) =>
+    ADMIN_IMPORT_CONFIG.sectionHeaders.some((section) => section === header) ? [index] : [],
+  );
+  if (sectionColumns.length > 1) return { entries, issues: [{ row: 1, code: 'sectionHeader' }] };
+  const sectionColumn = sectionColumns[0];
   const names = new Set<string>();
   rows.slice(1).forEach((row, index) => {
     if (row.every((value) => value === null || value === undefined || value === '')) return;
@@ -31,6 +42,10 @@ export function parseImportRows(rows: readonly (readonly unknown[])[]): Inventor
     const name = row[nameColumn];
     const quantity = numberValue(row[quantityColumn]);
     const price = numberValue(row[priceColumn]);
+    const sectionValue = sectionColumn === undefined ? undefined : row[sectionColumn];
+    const hasSection = sectionValue !== undefined && sectionValue !== null && sectionValue !== '';
+    const category = parseCatalogSection(sectionValue);
+    if (hasSection && !category) issues.push({ row: rowNumber, code: 'section' });
     const validName = typeof name === 'string' && normalizeProductName(name).length > 0;
     if (!validName) issues.push({ row: rowNumber, code: 'name' });
     if (!isStock(quantity)) issues.push({ row: rowNumber, code: 'quantity' });
@@ -40,7 +55,12 @@ export function parseImportRows(rows: readonly (readonly unknown[])[]): Inventor
       if (names.has(key)) issues.push({ row: rowNumber, code: 'duplicate' });
       names.add(key);
       if (isStock(quantity) && isPrice(price))
-        entries.push({ name: name.trim().replace(/\s+/g, ' '), quantity, price });
+        entries.push({
+          name: name.trim().replace(/\s+/g, ' '),
+          quantity,
+          price,
+          ...(category ? { category } : {}),
+        });
     }
   });
   if (!entries.length && !issues.length) issues.push({ row: 0, code: 'empty' });

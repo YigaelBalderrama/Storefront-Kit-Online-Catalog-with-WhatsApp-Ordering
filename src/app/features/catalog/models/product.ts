@@ -1,3 +1,6 @@
+import { ScryfallCard } from './scryfall-card';
+import { SealedProduct } from './sealed-product';
+
 export interface Product {
   readonly id: string;
   readonly name: string;
@@ -7,4 +10,6 @@ export interface Product {
   readonly price: number;
   readonly stock: number;
   readonly isNew?: boolean;
+  readonly scryfall?: ScryfallCard;
+  readonly sealedProduct?: SealedProduct;
 }

@@ -4,6 +4,36 @@ import { ADMIN_IMPORT_CONFIG } from '../admin.config';
 const headers = ['nombre del producto', 'cantidad', 'precio'];
 
 describe('Excel inventory validation', () => {
+  it('imports sections in reordered columns and normalizes accents and Magic punctuation', () => {
+    const result = parseImportRows([
+      ['SECCIÓN', 'precio', 'cantidad', 'nombre del producto'],
+      [' Magic: The Gathering ', 100, 2, 'MTG caja'],
+      ['gundam card game', 100, 3, 'Gundam mazo'],
+      ['Pokémon TCG', 100, 4, 'Pokemon colección'],
+    ]);
+    expect(result.issues).toEqual([]);
+    expect(result.entries.map((entry) => entry.category)).toEqual([
+      'Magic the Gathering',
+      'Gundam Card Game',
+      'Pokemon TCG',
+    ]);
+  });
+
+  it('keeps the original three-column format and rejects invalid or duplicate sections', () => {
+    expect(parseImportRows([headers, ['Caja', 1, 100]]).entries[0].category).toBeUndefined();
+    expect(
+      parseImportRows([
+        [...headers, 'seccion'],
+        ['Caja', 1, 100, 'Otros'],
+      ]).issues,
+    ).toContainEqual({ row: 2, code: 'section' });
+    expect(
+      parseImportRows([
+        [...headers, 'seccion', 'sección'],
+        ['Caja', 1, 100, 'Pokemon TCG', 'Pokemon TCG'],
+      ]).issues,
+    ).toEqual([{ row: 1, code: 'sectionHeader' }]);
+  });
   it('maps reordered columns, normalizes spaces and accepts decimal commas', () => {
     const result = parseImportRows([
       [' PRECIO ', 'Nombre del producto', 'Cantidad', 'observación'],

@@ -1,7 +1,7 @@
 export const CART_COPY = {
   hiddenPrice: 'Precios y total a consultar.',
   title: 'Tu carrito',
-  pageTitle: 'Carrito | Online Store',
+  pageTitle: 'Carrito | Dracarys Coffe & Games',
   back: 'Seguir comprando',
   empty: 'Tu carrito está vacío.',
   emptyDescription: 'Explora el catálogo y añade tus productos favoritos.',

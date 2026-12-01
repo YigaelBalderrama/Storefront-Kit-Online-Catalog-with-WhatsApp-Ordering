@@ -9,8 +9,14 @@
 }
 
 .event-form {
+  background: var(--surface-raised);
   min-inline-size: 0;
   padding: var(--space-md);
+}
+
+.event-form__title {
+  margin: 0;
+  color: var(--accent);
 }
 
 .event-form__fields {

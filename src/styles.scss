@@ -3,16 +3,87 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$cyan-palette,
+        primary: mat.$red-palette,
+        tertiary: mat.$red-palette,
+        theme-type: dark,
       ),
-      typography: Arial,
+      typography: (
+        plain-family: 'DM Sans',
+        brand-family: 'IBM Plex Sans Condensed',
+        bold-weight: 700,
+        medium-weight: 500,
+        regular-weight: 400,
+      ),
       density: 0,
+    )
+  );
+  @include mat.theme-overrides(
+    (
+      primary: #ff3b30,
+      on-primary: #000000,
+      primary-container: #240606,
+      on-primary-container: #ffffff,
+      secondary: #ff3b30,
+      on-secondary: #000000,
+      secondary-container: #240606,
+      on-secondary-container: #ffffff,
+      tertiary: #ff3b30,
+      on-tertiary: #000000,
+      tertiary-container: #240606,
+      on-tertiary-container: #ffffff,
+      surface: #131313,
+      background: #080808,
+      on-background: #ffffff,
+      surface-variant: #1b1b1b,
+      surface-bright: #2b2b2b,
+      surface-dim: #080808,
+      surface-container-lowest: #080808,
+      surface-container-low: #101010,
+      surface-container: #181818,
+      surface-container-high: #202020,
+      surface-container-highest: #292929,
+      on-surface: #ffffff,
+      on-surface-variant: #b8b8b8,
+      outline: #888888,
+      outline-variant: #303030,
+      inverse-surface: #242424,
+      inverse-on-surface: #ffffff,
+      inverse-primary: #ff3b30,
+      error: #ff8a80,
+      on-error: #000000,
+      error-container: #240606,
+      on-error-container: #ffffff,
+    )
+  );
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--accent-fill),
+      filled-label-text-color: var(--on-accent),
+      text-label-text-color: var(--ink),
+      outlined-label-text-color: var(--ink),
+      outlined-outline-color: var(--mat-sys-outline),
+      filled-container-shape: var(--radius),
+      outlined-container-shape: var(--radius),
+      text-container-shape: var(--radius),
+    )
+  );
+  @include mat.card-overrides(
+    (
+      elevated-container-elevation: var(--elevation),
+      outlined-container-elevation: var(--elevation),
+      outlined-outline-color: var(--border),
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-focus-outline-color: var(--ink),
+      outlined-focus-label-text-color: var(--ink),
     )
   );
   --auth-content-width: 32rem;
   --auth-accent-width: 0.25rem;
   --auth-heading-size: 2rem;
-  --error: #a51b1b;
+  --error: var(--mat-sys-error);
   --content-width: 76rem;
   --product-card-min: 18rem;
   --event-field-min: 18rem;
@@ -26,6 +97,7 @@ html {
   --catalog-sidebar-transition-duration: 400ms;
   --catalog-sections-min: 14rem;
   --cart-image-size: 8rem;
+  --card-preview-width: 12rem;
   --navigation-layer: 10;
   --control-min-size: 2.75rem;
   --navigation-scroll-offset: 8rem;
@@ -34,24 +106,36 @@ html {
   --space-md: 1rem;
   --space-lg: 1.5rem;
   --space-xl: 3.5rem;
-  --radius: 1rem;
+  --radius: 0.375rem;
+  --font-page-title: clamp(2.25rem, 1.75rem + 2vi, 3.75rem);
+  --font-hero: clamp(2.75rem, 2rem + 3vi, 5rem);
+  --font-label: ui-monospace, 'Courier New', monospace;
+  --font-body: 'DM Sans', Arial, sans-serif;
+  --font-heading: 'IBM Plex Sans Condensed', Arial, sans-serif;
+  --surface-raised: linear-gradient(145deg, #1b1b1b, #111111);
+  --elevation-small: 0 0.25rem 0.75rem #00000066, inset 0 var(--border-width) 0 #ffffff0d;
   --border-width: 0.0625rem;
   --tracking: 0.12em;
   --font-small: 0.875rem;
-  --font-card: 1.125rem;
+  --font-card: 1.375rem;
   --font-brand: 1.5rem;
+  --brand-logo-size: 6rem;
+  --brand-logo-frame-size: 4.5rem;
+  --brand-logo-optical-offset: 0.5rem;
   --font-price: 1.5rem;
-  --ink: #172b30;
-  --muted: #53646a;
-  --accent: #006b64;
-  --stock: #23643c;
-  --surface: #ffffff;
-  --border: #dce4e6;
-  --background: #f6f8f9;
+  --ink: #ffffff;
+  --muted: #b8b8b8;
+  --accent: #ff3b30;
+  --accent-fill: #bf110b;
+  --on-accent: #ffffff;
+  --stock: #e0e0e0;
+  --surface: #131313;
+  --border: #303030;
+  --background: #080808;
   --focus-width: 0.1875rem;
   --focus-offset: 0.25rem;
-  --elevation: 0 0.25rem 1rem #172b3010;
-  color-scheme: light;
+  --elevation: 0 0.75rem 2rem #00000080, inset 0 var(--border-width) 0 #ffffff14;
+  color-scheme: dark;
   scroll-padding-block-start: var(--navigation-scroll-offset);
 }
 @font-face {
@@ -89,7 +173,7 @@ html {
 }
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.6;
   color: var(--ink);
@@ -97,8 +181,25 @@ body {
   overflow-wrap: anywhere;
 }
 :focus-visible {
-  outline: var(--focus-width) solid var(--accent);
+  outline: var(--focus-width) solid var(--ink);
   outline-offset: var(--focus-offset);
+}
+h1,
+h2,
+h3,
+h4 {
+  color: var(--ink);
+  font-family: var(--font-heading);
+  text-wrap: balance;
+}
+h1 {
+  color: var(--accent);
+  font-size: var(--font-page-title);
+  line-height: 1.1;
+  margin-block: 0 var(--space-lg);
+}
+h2 {
+  line-height: 1.2;
 }
 
 .account-page {
@@ -116,15 +217,15 @@ body {
   min-inline-size: 0;
 }
 .account-actions a {
-  color: var(--accent);
+  color: var(--ink);
 }
 .account-button {
   min-block-size: var(--control-min-size);
   padding: var(--space-sm) var(--space-md);
-  border: var(--border-width) solid var(--accent);
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--surface);
+  background: var(--accent-fill);
+  color: var(--on-accent);
   font: inherit;
   white-space: normal;
   overflow-wrap: anywhere;

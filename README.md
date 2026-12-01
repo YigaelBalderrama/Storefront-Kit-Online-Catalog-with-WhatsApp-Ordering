@@ -11,7 +11,7 @@ La cuadrícula se adapta al contenedor sin media queries. El catálogo contempla
 
 El catálogo muestra 3 productos por página por defecto. Las opciones de `catalog.config.ts` se limitan al total de productos, sin duplicados; con seis productos se ofrecen 3 y 6.
 El selector aparece encima de las tarjetas y la navegación inferior solo se muestra cuando hay más de una página.
-La barra superior compartida permanece visible al hacer scroll y ofrece acceso al carrito con `mat-icon` y el contador de unidades en su tooltip.
+La barra superior compartida ofrece acceso al carrito con `mat-icon` y el contador de unidades en su tooltip. Cada opción marca la sección activa en rojo y con `aria-current`, incluidos los filtros de URL y las rutas internas. Catálogo permanece visible para visitantes. La marca se muestra en todas las rutas, con su nombre rojo y el logo transparente `public/images/dracarys-logo.png`, extraído del PNG de mayor resolución del favicon. Los títulos principales de las páginas usan el mismo rojo.
 
 Las acciones usan iconos de fuente de Angular Material (`mat-icon`) con tooltips y etiquetas accesibles. La fuente Material Icons se carga desde Google Fonts en `src/index.html` y requiere conexión. No se usan SVG dentro de los botones.
 Las secciones (categorías) se muestran a la izquierda del catálogo y pasan encima cuando el contenedor necesita más espacio. Por defecto se muestran todas. El panel se puede contraer y su preferencia se conserva.
@@ -24,11 +24,20 @@ La página y el tamaño se comparten en la URL (`/catalogo?pagina=2&cantidad=3`)
 Abre `/admin` o usa el icono de inventario de la cabecera después de iniciar sesión con `admin@example.com` y `Admin123!`. El catálogo `/catalogo` está disponible sin cuenta; el administrador requiere una sesión con el rol `admin`.
 
 1. Descarga la plantilla `.xlsx` desde el módulo y completa su primera hoja.
-2. Incluye las columnas `nombre del producto`, `cantidad` y `precio`, una sola vez cada una y en cualquier orden. Puedes añadir otras columnas, que se ignoran.
+2. Incluye las columnas `nombre del producto`, `cantidad`, `precio` y `seccion`, una sola vez cada una y en cualquier orden. La plantilla incluye una lista desplegable para `Magic the Gathering`, `Gundam Card Game` y `Pokemon TCG`; también se acepta el encabezado `sección`. Esta columna determina la sección del catálogo, incluso al reponer un producto existente. Se siguen aceptando archivos antiguos de tres columnas y secciones vacías: usan la sección de la imagen elegida o la actual; sin ambas, los nuevos quedan en Novedades. Puedes añadir otras columnas, que se ignoran.
 3. Selecciona el archivo y revisa la vista previa; todavía no se modifica el inventario.
-4. Pulsa **Aplicar reposición**. Se suma la cantidad al stock existente y se reemplaza el precio con el del archivo. Por ejemplo, 8 unidades existentes más 5 del Excel dan 13 unidades.
+4. Pulsa **Buscar imágenes** para productos sellados. Usa nombres completos en inglés con la expansión o su código, por ejemplo `Surging Sparks Booster Box` y sección `Pokemon TCG`. Revisa la imagen propuesta y la presentación; puedes elegir otra sugerencia o conservar la imagen anterior.
+5. Pulsa **Aplicar reposición**. Se suma la cantidad al stock existente y se reemplaza el precio con el del archivo. Por ejemplo, 8 unidades existentes más 5 del Excel dan 13 unidades.
 
-Los nombres se comparan sin distinguir mayúsculas, espacios repetidos ni variantes Unicode equivalentes; los acentos sí se conservan. Los nombres que no existen crean productos con identificador estable, imagen genérica, categoría «Novedades» y etiqueta «Nuevo». La etiqueta se conserva en futuras reposiciones. Los datos e imágenes de productos existentes se mantienen.
+Los nombres se comparan sin distinguir mayúsculas, espacios repetidos ni variantes Unicode equivalentes; los acentos sí se conservan. Los nombres nuevos crean productos con identificador estable y etiqueta «Nuevo». Los productos existentes conservan su imagen si no se elige una sugerencia. La sección del Excel tiene prioridad sobre la sección de la imagen. Cantidades y precios siempre proceden del Excel.
+
+### Imágenes de productos sellados
+
+La búsqueda usa [Open TCG API de TCGTracking](https://openapi.tcgtracking.com/), sin backend ni clave. Consulta únicamente los endpoints `/sealed` de Magic, Gundam y Pokémon. Primero identifica la expansión por nombre o código y después ordena hasta tres sugerencias por similitud del nombre. No consulta cartas individuales ni asigna imágenes aleatorias. Se propone la coincidencia más cercana para revisar antes de aplicar: el nombre por sí solo no garantiza idioma, edición o presentación exactos. Sin coincidencia se conserva la imagen existente o se muestra la genérica.
+
+Las peticiones descargan datos públicos de expansiones; los nombres del inventario se comparan localmente y no se envían precios, stock ni credenciales. Se reutilizan respuestas en la sesión y la caché HTTP del proveedor. Endpoints, juegos, límites y tiempo de espera están en `core/config/product-images.config.ts`. Un error ofrece reintento o importación sin imagen; cambiar o descartar el archivo cancela la consulta. Las imágenes se validan contra el CDN del proveedor antes de persistirlas y tienen respaldo local si no cargan. La ficha enlaza al producto en TCGplayer sin enlaces de afiliación. Las imágenes importadas anteriormente desde Scryfall siguen funcionando.
+
+Para completar imágenes de productos ya importados, sube sus nombres con cantidad `0`, el precio que quieras conservar y la sección correspondiente, busca imágenes y aplica la reposición. Esto no aumenta el stock. La imagen seleccionada se guarda junto al inventario local y se muestra en el catálogo después de recargar.
 
 Las cantidades deben ser enteros desde cero. Los precios están en bolivianos, admiten cero y hasta dos decimales. Se admiten celdas numéricas y texto con punto o coma decimal, sin separadores de miles. Una cantidad cero permite actualizar solo el precio. Convierte las fórmulas a valores antes de importar. Se lee únicamente la primera hoja; los archivos `.xls` y protegidos con contraseña no se admiten. Límites: 5 MB y 1.000 filas de datos.
 

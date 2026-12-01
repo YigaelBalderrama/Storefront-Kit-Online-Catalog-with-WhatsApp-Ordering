@@ -1,13 +1,16 @@
 <mat-card class="product-card" appearance="outlined">
   <article class="product-card__article">
-    <img
-      class="product-card__image"
-      [ngSrc]="product().image"
-      [alt]="product().name"
-      width="600"
-      height="450"
-      [priority]="priority()"
-    />
+    <div class="product-card__media" [class.product-card__media--magic]="product().scryfall">
+      <img
+        class="product-card__image"
+        [class.product-card__image--contained]="product().scryfall || product().sealedProduct"
+        [ngSrc]="product().image"
+        [alt]="product().name"
+        fill
+        [priority]="priority()"
+        (error)="imageFailed($event)"
+      />
+    </div>
     <div class="product-card__body">
       <p class="product-card__category">{{ product().category }}</p>
       @if (product().isNew) {
@@ -15,6 +18,26 @@
       }
       <h3 class="product-card__name">{{ product().name }}</h3>
       <p class="product-card__description">{{ product().description }}</p>
+      @if (product().sealedProduct; as sealed) {
+        <p class="product-card__edition">{{ sealed.setName }}</p>
+        <a
+          class="product-card__source"
+          [href]="sealed.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          >{{ copy.sealedSource }}</a
+        >
+      }
+      @if (product().scryfall; as card) {
+        <p class="product-card__edition">{{ card.setName }} · #{{ card.collectorNumber }}</p>
+        <a
+          class="product-card__source"
+          [href]="card.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          >{{ copy.scryfallSource }}</a
+        >
+      }
       <p class="product-card__price">
         @if (pricesVisible()) {
           {{

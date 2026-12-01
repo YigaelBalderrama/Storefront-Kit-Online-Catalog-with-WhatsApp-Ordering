@@ -31,6 +31,9 @@
 }
 .event-page__heading {
   justify-content: space-between;
+  padding-block-end: var(--space-lg);
+  margin-block-end: var(--space-lg);
+  border-block-end: var(--border-width) solid var(--border);
 }
 .event-page__filters > mat-form-field {
   flex: 1 1 var(--event-field-min);
@@ -41,7 +44,7 @@
   min-inline-size: 0;
 }
 .event-page__section {
-  margin-block-start: var(--space-lg);
+  margin-block-start: var(--space-xl);
 }
 
 .event-page__item {

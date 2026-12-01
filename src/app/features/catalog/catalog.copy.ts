@@ -1,4 +1,9 @@
+import { CATALOG_SECTIONS } from './models/catalog-section';
+
 export const CATALOG_COPY = {
+  magicCategory: CATALOG_SECTIONS[0],
+  scryfallSource: 'Datos e imagen: Scryfall',
+  sealedSource: 'Ver producto en TCGplayer · Imagen: TCGTracking',
   new: 'Nuevo',
   newCategory: 'Novedades',
   newDescription: 'Nuevo producto disponible en nuestro catálogo.',
@@ -20,12 +25,11 @@ export const CATALOG_COPY = {
   cart: 'Carrito',
   added: 'Producto añadido al carrito.',
   stockError: 'No quedan unidades disponibles de este producto.',
-  pageTitle: 'Catálogo | Online Store',
-  brand: 'Online Store',
+  pageTitle: 'Catálogo | Dracarys Coffe & Games',
+  brand: 'Dracarys Coffe & Games',
   collection: 'NUESTRA COLECCIÓN',
-  title: 'Encuentra tu próximo favorito.',
-  introduction:
-    'Una selección de esenciales para acompañarte todos los días. Explora, descubre y elige lo que va contigo.',
+  title: 'Producto Sellado.',
+  introduction: 'Packs, Booster Boxes, Decks',
   catalog: 'Todos los productos',
   products: 'productos',
   demo: 'Catálogo de demostración',

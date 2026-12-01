@@ -14,6 +14,8 @@
   justify-content: space-between;
   gap: var(--space-md);
   margin-block-end: var(--space-lg);
+  padding-block-end: var(--space-lg);
+  border-block-end: var(--border-width) solid var(--border);
 }
 .contacts__heading > * {
   min-inline-size: 0;
@@ -29,7 +31,8 @@
 .contacts__panel {
   min-inline-size: 0;
   padding: var(--space-lg);
-  background: var(--surface);
+  background: var(--surface-raised);
+  box-shadow: var(--elevation);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius);
 }
@@ -41,11 +44,11 @@
   font-style: normal;
   margin-block-end: var(--space-lg);
 }
-.contacts__symbol,
-.contacts__phone {
+.contacts__symbol {
   color: var(--accent);
 }
 .contacts__phone {
+  color: var(--ink);
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
@@ -84,12 +87,14 @@
   margin: 0;
 }
 .contacts__social {
+  background: var(--surface-raised);
+  box-shadow: var(--elevation-small);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-md);
   padding: var(--space-md);
-  color: var(--accent);
+  color: var(--ink);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius);
   text-decoration: none;
@@ -98,6 +103,7 @@
   background: var(--background);
 }
 .contacts__social mat-icon {
+  color: var(--accent);
   flex: none;
 }
 .contacts__social span {

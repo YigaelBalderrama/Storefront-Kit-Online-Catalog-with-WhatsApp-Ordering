@@ -65,10 +65,30 @@ export class Catalog {
       const existing = products.get(key);
       const stock = (existing?.stock ?? 0) + entry.quantity;
       if (!isStock(stock)) throw new Error('INVALID_STOCK');
+      const details = entry.sealedProduct
+        ? {
+            sealedProduct: entry.sealedProduct,
+            scryfall: undefined,
+            image: entry.sealedProduct.image,
+            category: entry.sealedProduct.category,
+            description: CATALOG_COPY.newDescription,
+          }
+        : entry.scryfall
+          ? {
+              sealedProduct: undefined,
+              scryfall: entry.scryfall,
+              image: entry.scryfall.image,
+              category: CATALOG_COPY.magicCategory,
+              description: [entry.scryfall.typeLine, entry.scryfall.oracleText]
+                .filter(Boolean)
+                .join('\n\n'),
+            }
+          : {};
+      const section = entry.category ? { category: entry.category } : {};
       products.set(
         key,
         existing
-          ? { ...existing, stock, price: entry.price }
+          ? { ...existing, ...details, ...section, stock, price: entry.price }
           : {
               id: crypto.randomUUID(),
               name: entry.name.trim().replace(/\s+/g, ' '),
@@ -78,6 +98,8 @@ export class Catalog {
               price: entry.price,
               stock,
               isNew: true,
+              ...details,
+              ...section,
             },
       );
     }

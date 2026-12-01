@@ -5,6 +5,8 @@ import { Catalog } from './catalog';
 import { Cart } from '../../cart';
 import { INVENTORY_STORAGE_KEY, parseInventory } from '../models/inventory';
 import { PRODUCTS } from '../data/products';
+import { SCRYFALL_CARD } from '../testing/scryfall-fixture';
+import { SEALED_PRODUCT } from '../testing/sealed-product-fixture';
 
 const inventory = () => ({ version: 1, products: PRODUCTS, pricesVisible: true });
 const authenticated = signal(true);
@@ -40,6 +42,102 @@ afterEach(() => {
 });
 
 describe('Catalog inventory', () => {
+  it('persists a sealed image, honors the Excel section and preserves images on subsequent restocks', async () => {
+    const catalog = await setup();
+    catalog.restock([
+      {
+        name: SEALED_PRODUCT.name,
+        quantity: 2,
+        price: 10,
+        category: 'Gundam Card Game',
+        sealedProduct: SEALED_PRODUCT,
+      },
+    ]);
+    const product = catalog.products().find((item) => item.name === SEALED_PRODUCT.name)!;
+    expect(product).toMatchObject({
+      image: SEALED_PRODUCT.image,
+      category: 'Gundam Card Game',
+      stock: 2,
+      price: 10,
+    });
+    expect(parseInventory(localStorage.getItem(INVENTORY_STORAGE_KEY)!).products).toContainEqual(
+      product,
+    );
+    catalog.restock([{ name: SEALED_PRODUCT.name, quantity: 0, price: 20 }]);
+    expect(catalog.products().find((item) => item.id === product.id)).toMatchObject({
+      image: SEALED_PRODUCT.image,
+      stock: 2,
+      price: 20,
+    });
+    expect(() =>
+      catalog.restock([
+        {
+          name: 'Invalid',
+          quantity: 1,
+          price: 1,
+          sealedProduct: { ...SEALED_PRODUCT, image: 'https://evil.test/image.jpg' },
+        },
+      ]),
+    ).toThrow('INVALID_IMPORT');
+  });
+  it('assigns imported sections, preserves them in legacy imports and can recategorize without adding stock', async () => {
+    const catalog = await setup();
+    catalog.restock([
+      { name: 'Caja sellada', quantity: 2, price: 100, category: 'Gundam Card Game' },
+    ]);
+    const created = catalog.products().find((product) => product.name === 'Caja sellada')!;
+    expect(created.category).toBe('Gundam Card Game');
+    catalog.restock([{ name: 'Caja sellada', quantity: 1, price: 120 }]);
+    expect(catalog.products().find((product) => product.id === created.id)).toMatchObject({
+      stock: 3,
+      category: 'Gundam Card Game',
+    });
+    catalog.restock([{ name: 'Caja sellada', quantity: 0, price: 120, category: 'Pokemon TCG' }]);
+    expect(
+      parseInventory(localStorage.getItem(INVENTORY_STORAGE_KEY)!).products.find(
+        (product) => product.id === created.id,
+      ),
+    ).toMatchObject({ stock: 3, category: 'Pokemon TCG' });
+  });
+
+  it('normalizes saved Magic sections without changing product identities or stock', () => {
+    const product = { ...PRODUCTS[0], category: 'Magic: The Gathering' };
+    const restored = parseInventory(JSON.stringify({ ...inventory(), products: [product] }));
+    expect(restored.products[0]).toEqual({ ...product, category: 'Magic the Gathering' });
+  });
+  it('persists Scryfall details while preserving Excel names, prices and stock rules', async () => {
+    const catalog = await setup();
+    catalog.restock([{ name: 'SOL RING', quantity: 2, price: 25.5, scryfall: SCRYFALL_CARD }]);
+    const product = catalog.products().find((entry) => entry.name === 'SOL RING')!;
+    expect(product).toMatchObject({
+      stock: 2,
+      price: 25.5,
+      image: SCRYFALL_CARD.image,
+      isNew: true,
+    });
+    expect(parseInventory(localStorage.getItem(INVENTORY_STORAGE_KEY)!).products).toContainEqual(
+      product,
+    );
+    catalog.restock([{ name: 'sol ring', quantity: 0, price: 30 }]);
+    expect(catalog.products().find((entry) => entry.id === product.id)).toMatchObject({
+      name: 'SOL RING',
+      stock: 2,
+      price: 30,
+      scryfall: SCRYFALL_CARD,
+    });
+  });
+
+  it('rejects untrusted persisted and imported card metadata without changing inventory', async () => {
+    const catalog = await setup();
+    const scryfall = { ...SCRYFALL_CARD, image: 'https://untrusted.test/card.jpg' };
+    expect(() => catalog.restock([{ name: 'Sol Ring', quantity: 1, price: 1, scryfall }])).toThrow(
+      'INVALID_IMPORT',
+    );
+    expect(localStorage.getItem(INVENTORY_STORAGE_KEY)).toBeNull();
+    expect(() =>
+      parseInventory(JSON.stringify({ ...inventory(), products: [{ ...PRODUCTS[0], scryfall }] })),
+    ).toThrow('INVALID_INVENTORY');
+  });
   it('restocks by normalized name, creates products, and refreshes cart prices', async () => {
     const catalog = await setup();
     const cart = TestBed.inject(Cart);

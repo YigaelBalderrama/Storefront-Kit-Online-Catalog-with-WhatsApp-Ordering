@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { IconButton } from '../../../../shared/components/icon-button/icon-button';
 import { STORE_CONFIG } from '../../../../core/config/store.config';
 import { Cart } from '../../services/cart';
+import { NEW_PRODUCT_IMAGE } from '../../../catalog';
 import { CART_COPY } from '../../cart.copy';
 @Component({
   selector: 'app-cart-page',
@@ -28,6 +29,10 @@ export class CartPage {
   protected readonly copy = CART_COPY;
   protected readonly config = STORE_CONFIG;
   protected readonly message = signal('');
+  protected imageFailed(event: Event): void {
+    const image = event.target as HTMLImageElement;
+    if (image.getAttribute('src') !== NEW_PRODUCT_IMAGE) image.src = NEW_PRODUCT_IMAGE;
+  }
   protected increase(id: string): void {
     this.message.set(this.cart.add(id) ? this.copy.updated : this.copy.unavailable);
   }

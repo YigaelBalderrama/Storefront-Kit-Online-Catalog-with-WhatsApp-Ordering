@@ -23,13 +23,15 @@
     <div class="cart__lines">
       @for (line of cart.lines(); track line.product.id) {
         <article class="cart__line">
-          <img
-            class="cart__image"
-            [ngSrc]="line.product.image"
-            [alt]="line.product.name"
-            width="600"
-            height="450"
-          />
+          <div class="cart__media" [class.cart__media--magic]="line.product.scryfall">
+            <img
+              class="cart__image"
+              [ngSrc]="line.product.image"
+              [alt]="line.product.name"
+              fill
+              (error)="imageFailed($event)"
+            />
+          </div>
           <div class="cart__details">
             <h2>{{ line.product.name }}</h2>
             @if (cart.pricesVisible()) {

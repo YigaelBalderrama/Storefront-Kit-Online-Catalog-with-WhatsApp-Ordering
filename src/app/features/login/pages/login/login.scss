@@ -21,7 +21,7 @@
   margin: auto;
   padding: clamp(var(--space-md), 5%, var(--space-xl));
   border: var(--border-width) solid var(--border);
-  border-block-start: var(--auth-accent-width) solid var(--accent);
+  background: var(--surface-raised);
   box-shadow: var(--elevation);
   gap: var(--space-lg);
 }
@@ -34,7 +34,7 @@
 }
 .login__brand {
   margin: 0;
-  color: var(--accent);
+  color: var(--ink);
   font-size: var(--font-small);
   font-weight: 700;
   letter-spacing: var(--tracking);
@@ -58,7 +58,7 @@
   min-block-size: var(--control-min-size);
   padding: var(--space-sm);
   font: inherit;
-  border: var(--border-width) solid var(--muted);
+  border: var(--border-width) solid var(--mat-sys-outline);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
@@ -67,7 +67,7 @@
   display: flex;
   align-items: center;
   min-inline-size: 0;
-  border: var(--border-width) solid var(--muted);
+  border: var(--border-width) solid var(--mat-sys-outline);
   border-radius: var(--radius);
   background: var(--surface);
 }
@@ -75,7 +75,7 @@
   border: 0;
 }
 .login__password:focus-within {
-  outline: var(--focus-width) solid var(--accent);
+  outline: var(--focus-width) solid var(--ink);
   outline-offset: var(--focus-offset);
 }
 .login__password input:focus-visible {

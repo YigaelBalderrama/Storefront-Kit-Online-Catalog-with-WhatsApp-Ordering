@@ -1,7 +1,7 @@
 export const AUTH_COPY = {
   showPassword: 'Mostrar contraseña',
   hidePassword: 'Ocultar contraseña',
-  brand: 'Online Store',
+  brand: 'Dracarys Coffe & Games',
   login: 'Iniciar sesión',
   email: 'Correo electrónico',
   password: 'Contraseña',

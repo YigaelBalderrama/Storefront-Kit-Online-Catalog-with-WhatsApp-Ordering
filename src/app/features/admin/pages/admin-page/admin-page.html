@@ -94,6 +94,42 @@
             {{ preview().length }} {{ copy.products }} · {{ newCount() }} {{ copy.created }} ·
             {{ preview().length - newCount() }} {{ copy.updated }}
           </p>
+          <section
+            class="admin__image"
+            aria-labelledby="image-heading"
+            [attr.aria-busy]="imageSearch.isLoading()"
+          >
+            <h3 id="image-heading">{{ copy.imageTitle }}</h3>
+            <p>{{ copy.imageHelp }}</p>
+            <div class="admin__actions">
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="imageSearch.isLoading() || saving()"
+                (click)="searchImages()"
+              >
+                <mat-icon aria-hidden="true">search</mat-icon>
+                {{ imageSearch.error() ? copy.retry : copy.imageSearch }}
+              </button>
+              @if (imageSearch.isLoading()) {
+                <button mat-button type="button" (click)="cancelSearch()">
+                  {{ copy.imageCancel }}
+                </button>
+              }
+            </div>
+            @if (imageSearch.isLoading()) {
+              <p role="status">{{ copy.imageLoading }}</p>
+            }
+            @if (imageSearch.error()) {
+              <p class="admin__error" role="alert">{{ searchError() }}</p>
+            }
+            @if (imageSearch.hasValue()) {
+              <p role="status">
+                {{ matchCount() }} {{ copy.imageFound }} · {{ preview().length - matchCount() }}
+                {{ copy.imageMissing }}
+              </p>
+            }
+          </section>
           <ul class="admin__preview">
             @for (entry of preview(); track entry.name) {
               <li class="admin__entry">
@@ -101,7 +137,49 @@
                   {{ entry.isNew ? copy.newProduct : copy.existingProduct }}
                 </p>
                 <h4>{{ entry.name }}</h4>
+                <img
+                  class="admin__card-image"
+                  [src]="entry.image"
+                  [alt]="entry.name"
+                  width="200"
+                  height="200"
+                  loading="lazy"
+                  (error)="imageFailed($event)"
+                />
+                @if (entry.candidates.length) {
+                  <mat-form-field class="admin__image-select">
+                    <mat-label>{{ copy.imageChoice }}</mat-label>
+                    <mat-select
+                      [value]="entry.sealedProduct?.id ?? null"
+                      [canSelectNullableOptions]="true"
+                      (selectionChange)="selectImage(entry.name, $event.value)"
+                    >
+                      <mat-option [value]="null">{{ copy.imageKeep }}</mat-option>
+                      @for (candidate of entry.candidates; track candidate.id) {
+                        <mat-option [value]="candidate.id"
+                          >{{ candidate.name }} · {{ candidate.setName }}</mat-option
+                        >
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                }
+                @if (entry.sealedProduct; as product) {
+                  <p class="admin__edition">{{ product.name }} · {{ product.setName }}</p>
+                  <a
+                    class="admin__source"
+                    [href]="product.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >{{ copy.imageSource }}</a
+                  >
+                } @else if (imageSearch.hasValue() && !entry.candidates.length) {
+                  <p class="admin__edition">{{ copy.imageNoMatch }}</p>
+                }
                 <dl class="admin__values">
+                  <div>
+                    <dt>{{ copy.section }}</dt>
+                    <dd>{{ entry.sectionLabel }}</dd>
+                  </div>
                   <div>
                     <dt>{{ copy.currentStock }}</dt>
                     <dd>{{ entry.currentStock }}</dd>

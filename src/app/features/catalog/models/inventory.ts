@@ -1,5 +1,8 @@
 import { Product } from './product';
 import { RestockEntry } from './restock-entry';
+import { isScryfallCard } from './scryfall-card';
+import { parseCatalogSection } from './catalog-section';
+import { isSealedProduct } from './sealed-product';
 
 export const INVENTORY_STORAGE_KEY = 'online-store.inventory.v1';
 export const INVENTORY_VERSION = 1;
@@ -35,7 +38,11 @@ export function isRestockEntry(entry: RestockEntry): boolean {
     typeof entry.name === 'string' &&
     normalizeProductName(entry.name).length > 0 &&
     isStock(entry.quantity) &&
-    isPrice(entry.price)
+    isPrice(entry.price) &&
+    (entry.category === undefined || parseCatalogSection(entry.category) === entry.category) &&
+    (entry.sealedProduct === undefined || isSealedProduct(entry.sealedProduct)) &&
+    !(entry.sealedProduct && entry.scryfall) &&
+    (entry.scryfall === undefined || isScryfallCard(entry.scryfall))
   );
 }
 
@@ -72,7 +79,17 @@ export function parseInventory(raw: string): Inventory {
       typeof product.category !== 'string' ||
       !('image' in product) ||
       typeof product.image !== 'string' ||
-      !product.image.startsWith('/images/') ||
+      !(
+        product.image.startsWith('/images/') ||
+        ('sealedProduct' in product &&
+          isSealedProduct(product.sealedProduct) &&
+          product.image === product.sealedProduct.image) ||
+        ('scryfall' in product &&
+          isScryfallCard(product.scryfall) &&
+          product.image === product.scryfall.image)
+      ) ||
+      ('scryfall' in product && !isScryfallCard(product.scryfall)) ||
+      ('sealedProduct' in product && !isSealedProduct(product.sealedProduct)) ||
       !('price' in product) ||
       !isPrice(product.price) ||
       !('stock' in product) ||
@@ -83,5 +100,12 @@ export function parseInventory(raw: string): Inventory {
     ids.add(product.id);
     names.add(normalizeProductName(product.name));
   }
-  return value as Inventory;
+  const inventory = value as Inventory;
+  return {
+    ...inventory,
+    products: inventory.products.map((product) => ({
+      ...product,
+      category: parseCatalogSection(product.category) ?? product.category,
+    })),
+  };
 }
