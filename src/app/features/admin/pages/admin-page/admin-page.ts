@@ -19,6 +19,8 @@ import {
   SealedProductImages,
   NEW_PRODUCT_IMAGE,
   parseCatalogSection,
+  mergeCatalogSections,
+  resolveCatalogSection,
   isStock,
   normalizeProductName,
 } from '../../../catalog';
@@ -95,10 +97,16 @@ export class AdminPage {
       : 0,
   );
   protected readonly preview = computed(() => {
+    const entries = this.result()?.entries ?? [];
+    const sections = mergeCatalogSections(
+      this.catalog.sections(),
+      entries.flatMap((entry) => (entry.category ? [entry.category] : [])),
+    );
     const products = new Map(
       this.catalog.products().map((product) => [normalizeProductName(product.name), product]),
     );
-    return (this.result()?.entries ?? []).map((entry) => {
+    return entries.map((entry) => {
+      const category = resolveCatalogSection(entry.category, sections);
       const existing = products.get(normalizeProductName(entry.name));
       const currentStock = existing?.stock ?? 0;
       const candidates = this.imageSearch.hasValue()
@@ -111,11 +119,9 @@ export class AdminPage {
           : (candidates.find((candidate) => candidate.id === selectedId) ?? candidates[0]);
       return {
         ...entry,
+        category,
         sectionLabel:
-          entry.category ??
-          sealedProduct?.category ??
-          existing?.category ??
-          this.copy.defaultSection,
+          category ?? sealedProduct?.category ?? existing?.category ?? this.copy.defaultSection,
         candidates,
         sealedProduct,
         image: sealedProduct?.image ?? existing?.image ?? NEW_PRODUCT_IMAGE,

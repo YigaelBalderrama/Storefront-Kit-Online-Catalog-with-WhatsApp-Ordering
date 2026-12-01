@@ -6,6 +6,8 @@ import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { PRODUCTS } from './features/catalog/data/products';
+import { INVENTORY_STORAGE_KEY } from './features/catalog/models/inventory';
 import { Catalog } from './features/catalog';
 import { Cart } from './features/cart';
 import { MOCK_ACCESS_TOKEN } from './core/auth/mock-auth.fixture';
@@ -21,6 +23,15 @@ import { EventService } from './features/event/services/event';
 describe('App', () => {
   beforeEach(async () => {
     localStorage.clear();
+    const sections = ['Yu-Gi-Oh!', 'MTG', 'Yu-Gi-Oh!', 'MTG', 'Pokémon', 'Pokémon'];
+    localStorage.setItem(
+      INVENTORY_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        pricesVisible: true,
+        products: PRODUCTS.map((product, index) => ({ ...product, category: sections[index] })),
+      }),
+    );
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
@@ -43,10 +54,10 @@ describe('App', () => {
   });
 
   it('filters sections from the URL and handles an unknown section', async () => {
-    const harness = await RouterTestingHarness.create('/catalogo?seccion=Hogar&pagina=9');
+    const harness = await RouterTestingHarness.create('/catalogo?seccion=MTG&pagina=9');
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.querySelectorAll('app-product-card').length).toBe(2);
-    expect(harness.routeNativeElement?.querySelector('#products-title')?.textContent).toBe('Hogar');
+    expect(harness.routeNativeElement?.querySelector('#products-title')?.textContent).toBe('MTG');
     expect(harness.routeNativeElement?.querySelector('app-paginator')).toBeNull();
     await harness.navigateByUrl('/catalogo?seccion=unknown');
     await harness.fixture.whenStable();
@@ -57,11 +68,11 @@ describe('App', () => {
   });
 
   it('combines categories and supports clearing and selecting all categories', async () => {
-    const harness = await RouterTestingHarness.create('/catalogo?seccion=Hogar&seccion=Moda');
+    const harness = await RouterTestingHarness.create('/catalogo?seccion=MTG&seccion=pokemon');
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.querySelectorAll('app-product-card').length).toBe(3);
     expect(harness.routeNativeElement?.querySelector('#products-title')?.textContent).toBe(
-      'Hogar, Moda',
+      'MTG, Pokémon',
     );
     const all = harness.routeNativeElement?.querySelector<HTMLInputElement>('mat-checkbox input');
     expect(all?.indeterminate).toBe(true);

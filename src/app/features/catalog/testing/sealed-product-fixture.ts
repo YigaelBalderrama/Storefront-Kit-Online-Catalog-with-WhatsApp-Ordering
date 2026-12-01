@@ -5,7 +5,7 @@ export const SEALED_PRODUCT: SealedProduct = {
   name: 'Surging Sparks Booster Box',
   image: 'https://cdn.tcgtracking.com/product/565606_200w.jpg',
   url: 'https://www.tcgplayer.com/product/565606',
-  category: 'Pokemon TCG',
+  category: 'Pokémon',
   setName: 'SV08: Surging Sparks',
 };
 

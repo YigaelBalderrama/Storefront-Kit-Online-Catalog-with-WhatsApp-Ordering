@@ -42,6 +42,66 @@ afterEach(() => {
 });
 
 describe('Catalog inventory', () => {
+  it('creates new sections once, gives existing labels priority and persists their order', async () => {
+    localStorage.setItem(
+      INVENTORY_STORAGE_KEY,
+      JSON.stringify({ ...inventory(), sections: ['Yu-Gi-Oh!', 'MTG', 'Pokemon TCG'] }),
+    );
+    const catalog = await setup();
+    catalog.restock([
+      { name: 'Pokemon box', quantity: 1, price: 10, category: 'Pokémon' },
+      { name: 'One Piece box', quantity: 1, price: 10, category: 'One Piece TCG' },
+      { name: 'One Piece deck', quantity: 1, price: 10, category: 'one piece' },
+    ]);
+    expect(catalog.sections()).toEqual(['Yu-Gi-Oh!', 'MTG', 'Pokemon TCG', 'One Piece TCG']);
+    expect(catalog.products().find((product) => product.name === 'Pokemon box')?.category).toBe(
+      'Pokemon TCG',
+    );
+    expect(catalog.products().find((product) => product.name === 'One Piece deck')?.category).toBe(
+      'One Piece TCG',
+    );
+    const restored = parseInventory(localStorage.getItem(INVENTORY_STORAGE_KEY)!);
+    expect(restored.sections).toEqual(catalog.sections());
+    expect(restored.products).toEqual(catalog.products());
+  });
+
+  it('does not create sections when saving fails', async () => {
+    const catalog = await setup();
+    const before = catalog.sections();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceeded');
+    });
+    expect(() =>
+      catalog.restock([{ name: 'New box', quantity: 1, price: 10, category: 'New Game' }]),
+    ).toThrow();
+    expect(catalog.sections()).toEqual(before);
+    expect(catalog.products().some((product) => product.name === 'New box')).toBe(false);
+  });
+  it('restores old image metadata without losing stock or resetting the inventory', () => {
+    const products = ['Pokemon TCG', 'Magic the Gathering', 'Gundam Card Game'].map(
+      (category, index) => ({
+        ...PRODUCTS[index],
+        category,
+        image: SEALED_PRODUCT.image,
+        sealedProduct: { ...SEALED_PRODUCT, category },
+      }),
+    );
+    const restored = parseInventory(JSON.stringify({ ...inventory(), products }));
+    expect(restored.products.map((product) => product.category)).toEqual([
+      'Pokémon',
+      'MTG',
+      'Gundam Card Game',
+    ]);
+    expect(restored.products.map((product) => product.sealedProduct?.category)).toEqual([
+      'Pokémon',
+      'MTG',
+      'Gundam Card Game',
+    ]);
+    expect(restored.products.map((product) => product.stock)).toEqual(
+      products.map((product) => product.stock),
+    );
+    expect(restored.products.every((product) => product.image === SEALED_PRODUCT.image)).toBe(true);
+  });
   it('persists a sealed image, honors the Excel section and preserves images on subsequent restocks', async () => {
     const catalog = await setup();
     catalog.restock([
@@ -49,14 +109,14 @@ describe('Catalog inventory', () => {
         name: SEALED_PRODUCT.name,
         quantity: 2,
         price: 10,
-        category: 'Gundam Card Game',
+        category: 'Yu-Gi-Oh!',
         sealedProduct: SEALED_PRODUCT,
       },
     ]);
     const product = catalog.products().find((item) => item.name === SEALED_PRODUCT.name)!;
     expect(product).toMatchObject({
       image: SEALED_PRODUCT.image,
-      category: 'Gundam Card Game',
+      category: 'Yu-Gi-Oh!',
       stock: 2,
       price: 10,
     });
@@ -82,28 +142,26 @@ describe('Catalog inventory', () => {
   });
   it('assigns imported sections, preserves them in legacy imports and can recategorize without adding stock', async () => {
     const catalog = await setup();
-    catalog.restock([
-      { name: 'Caja sellada', quantity: 2, price: 100, category: 'Gundam Card Game' },
-    ]);
+    catalog.restock([{ name: 'Caja sellada', quantity: 2, price: 100, category: 'Yu-Gi-Oh!' }]);
     const created = catalog.products().find((product) => product.name === 'Caja sellada')!;
-    expect(created.category).toBe('Gundam Card Game');
+    expect(created.category).toBe('Yu-Gi-Oh!');
     catalog.restock([{ name: 'Caja sellada', quantity: 1, price: 120 }]);
     expect(catalog.products().find((product) => product.id === created.id)).toMatchObject({
       stock: 3,
-      category: 'Gundam Card Game',
+      category: 'Yu-Gi-Oh!',
     });
-    catalog.restock([{ name: 'Caja sellada', quantity: 0, price: 120, category: 'Pokemon TCG' }]);
+    catalog.restock([{ name: 'Caja sellada', quantity: 0, price: 120, category: 'Pokémon' }]);
     expect(
       parseInventory(localStorage.getItem(INVENTORY_STORAGE_KEY)!).products.find(
         (product) => product.id === created.id,
       ),
-    ).toMatchObject({ stock: 3, category: 'Pokemon TCG' });
+    ).toMatchObject({ stock: 3, category: 'Pokémon' });
   });
 
   it('normalizes saved Magic sections without changing product identities or stock', () => {
     const product = { ...PRODUCTS[0], category: 'Magic: The Gathering' };
     const restored = parseInventory(JSON.stringify({ ...inventory(), products: [product] }));
-    expect(restored.products[0]).toEqual({ ...product, category: 'Magic the Gathering' });
+    expect(restored.products[0]).toEqual({ ...product, category: 'MTG' });
   });
   it('persists Scryfall details while preserving Excel names, prices and stock rules', async () => {
     const catalog = await setup();

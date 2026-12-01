@@ -3,9 +3,9 @@ export const PRODUCT_IMAGES_CONFIG = {
   imageOrigin: 'https://cdn.tcgtracking.com',
   productUrl: 'https://www.tcgplayer.com/product/',
   categories: {
-    'Magic the Gathering': 1,
-    'Gundam Card Game': 86,
-    'Pokemon TCG': 3,
+    'Yu-Gi-Oh!': 2,
+    MTG: 1,
+    Pokémon: 3,
   },
   requestTimeoutMs: 15000,
   maxSetsPerProduct: 4,

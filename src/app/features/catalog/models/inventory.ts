@@ -1,8 +1,14 @@
 import { Product } from './product';
 import { RestockEntry } from './restock-entry';
 import { isScryfallCard } from './scryfall-card';
-import { parseCatalogSection } from './catalog-section';
-import { isSealedProduct } from './sealed-product';
+import {
+  CATALOG_SECTIONS,
+  mergeCatalogSections,
+  parseCatalogSection,
+  resolveCatalogSection,
+  sectionName,
+} from './catalog-section';
+import { isSealedProduct, isStoredSealedProduct } from './sealed-product';
 
 export const INVENTORY_STORAGE_KEY = 'online-store.inventory.v1';
 export const INVENTORY_VERSION = 1;
@@ -14,6 +20,7 @@ export interface Inventory {
   readonly version: typeof INVENTORY_VERSION;
   readonly products: readonly Product[];
   readonly pricesVisible: boolean;
+  readonly sections?: readonly string[];
 }
 
 export function normalizeProductName(name: string): string {
@@ -39,7 +46,7 @@ export function isRestockEntry(entry: RestockEntry): boolean {
     normalizeProductName(entry.name).length > 0 &&
     isStock(entry.quantity) &&
     isPrice(entry.price) &&
-    (entry.category === undefined || parseCatalogSection(entry.category) === entry.category) &&
+    (entry.category === undefined || sectionName(entry.category) !== undefined) &&
     (entry.sealedProduct === undefined || isSealedProduct(entry.sealedProduct)) &&
     !(entry.sealedProduct && entry.scryfall) &&
     (entry.scryfall === undefined || isScryfallCard(entry.scryfall))
@@ -82,14 +89,14 @@ export function parseInventory(raw: string): Inventory {
       !(
         product.image.startsWith('/images/') ||
         ('sealedProduct' in product &&
-          isSealedProduct(product.sealedProduct) &&
+          isStoredSealedProduct(product.sealedProduct) &&
           product.image === product.sealedProduct.image) ||
         ('scryfall' in product &&
           isScryfallCard(product.scryfall) &&
           product.image === product.scryfall.image)
       ) ||
       ('scryfall' in product && !isScryfallCard(product.scryfall)) ||
-      ('sealedProduct' in product && !isSealedProduct(product.sealedProduct)) ||
+      ('sealedProduct' in product && !isStoredSealedProduct(product.sealedProduct)) ||
       !('price' in product) ||
       !isPrice(product.price) ||
       !('stock' in product) ||
@@ -101,11 +108,29 @@ export function parseInventory(raw: string): Inventory {
     names.add(normalizeProductName(product.name));
   }
   const inventory = value as Inventory;
+  if (
+    inventory.sections !== undefined &&
+    (!Array.isArray(inventory.sections) ||
+      inventory.sections.some((section) => !sectionName(section)))
+  )
+    throw new Error('INVALID_INVENTORY');
+  const sections = mergeCatalogSections(inventory.sections ?? CATALOG_SECTIONS, []);
   return {
     ...inventory,
+    sections,
     products: inventory.products.map((product) => ({
       ...product,
-      category: parseCatalogSection(product.category) ?? product.category,
+      category: resolveCatalogSection(product.category, sections) ?? product.category,
+      ...(product.sealedProduct
+        ? {
+            sealedProduct: {
+              ...product.sealedProduct,
+              category:
+                parseCatalogSection(product.sealedProduct.category) ??
+                product.sealedProduct.category,
+            },
+          }
+        : {}),
     })),
   };
 }

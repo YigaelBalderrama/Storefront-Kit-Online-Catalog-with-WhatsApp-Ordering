@@ -12,6 +12,7 @@ import { ProductCard } from '../../components/product-card/product-card';
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
 import { Catalog } from '../../services/catalog';
 import { CATALOG_COPY } from '../../catalog.copy';
+import { resolveCatalogSection } from '../../models/catalog-section';
 
 const SIDEBAR_COLLAPSED_STORAGE_KEY = 'catalog-sidebar-collapsed';
 
@@ -49,14 +50,17 @@ export class CatalogPage {
   private readonly query = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
   });
-  protected readonly categories = computed(() => [
-    ...new Set(this.catalog.products().map((product) => product.category)),
-  ]);
+  protected readonly categories = this.catalog.sections;
   protected readonly selectedCategories = computed(() => {
     const requested = this.query().getAll('seccion');
     if (!requested.length) return this.categories();
     if (requested.every((value) => value === '')) return [];
-    const selected = this.categories().filter((category) => requested.includes(category));
+    const normalized = requested.map((section) =>
+      resolveCatalogSection(section, this.categories()),
+    );
+    const selected = this.categories().filter((category) =>
+      normalized.some((value) => value === category),
+    );
     return selected.length ? selected : this.categories();
   });
   protected readonly allSelected = computed(

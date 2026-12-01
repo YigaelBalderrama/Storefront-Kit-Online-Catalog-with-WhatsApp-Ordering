@@ -35,12 +35,12 @@ describe('Sealed product image matching', () => {
     expect(
       parseSealedProducts(
         { ...SEALED_RESPONSE, products: [{ ...SEALED_RESPONSE.products[0], rarity: 'None' }] },
-        'Pokemon TCG',
+        'Pokémon',
       ),
     ).toEqual([SEALED_PRODUCT]);
-    expect(parseSealedProducts(SEALED_RESPONSE, 'Pokemon TCG')).toEqual([SEALED_PRODUCT]);
+    expect(parseSealedProducts(SEALED_RESPONSE, 'Pokémon')).toEqual([SEALED_PRODUCT]);
     expect(() =>
-      parseSealedProducts({ ...SEALED_RESPONSE, product_type: 'cards' }, 'Pokemon TCG'),
+      parseSealedProducts({ ...SEALED_RESPONSE, product_type: 'cards' }, 'Pokémon'),
     ).toThrow();
     expect(
       parseSealedProducts(
@@ -48,13 +48,13 @@ describe('Sealed product image matching', () => {
           ...SEALED_RESPONSE,
           products: [{ ...SEALED_RESPONSE.products[0], image_url: 'https://evil.test/image.jpg' }],
         },
-        'Pokemon TCG',
+        'Pokémon',
       ),
     ).toEqual([]);
     expect(
       parseSealedProducts(
         { ...SEALED_RESPONSE, products: [{ ...SEALED_RESPONSE.products[0], rarity: 'Rare' }] },
-        'Pokemon TCG',
+        'Pokémon',
       ),
     ).toEqual([]);
     expect(() => parseSealedSets({ sets: [{ id: '../bad', name: 'Bad' }] })).toThrow();

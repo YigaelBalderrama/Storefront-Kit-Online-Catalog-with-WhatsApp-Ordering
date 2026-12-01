@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { PRODUCT_IMAGES_CONFIG } from '../../../core/config/product-images.config';
-import { CATALOG_SECTIONS, CatalogSection } from '../models/catalog-section';
+import { CATALOG_SECTIONS, CatalogSection, parseCatalogSection } from '../models/catalog-section';
 import { RestockEntry } from '../models/restock-entry';
 import { SealedProduct } from '../models/sealed-product';
 import { normalizeProductName } from '../models/inventory';
@@ -25,8 +25,11 @@ export class SealedProductImages {
       abortSignal.throwIfAborted();
       const candidates: SealedProduct[] = [];
       const candidateSets: SealedSetResponse[] = [];
+      const knownSection = parseCatalogSection(entry.category);
       const sections: readonly CatalogSection[] = entry.category
-        ? [entry.category]
+        ? knownSection
+          ? [knownSection]
+          : []
         : CATALOG_SECTIONS;
       for (const section of sections) {
         const category = PRODUCT_IMAGES_CONFIG.categories[section];

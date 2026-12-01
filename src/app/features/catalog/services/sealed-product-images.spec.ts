@@ -3,6 +3,16 @@ import { SealedProductImages } from './sealed-product-images';
 import { SEALED_PRODUCT, SEALED_RESPONSE } from '../testing/sealed-product-fixture';
 
 describe('Sealed image lookup', () => {
+  it('skips unsupported new sections without requesting an invalid provider category', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await TestBed.inject(SealedProductImages).find(
+      [{ name: 'New box', category: 'One Piece', quantity: 1, price: 10 }],
+      new AbortController().signal,
+    );
+    expect(result.get('new box')).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
   afterEach(() => vi.unstubAllGlobals());
 
   it('limits lookups to the Excel section, reuses responses and returns ranked images', async () => {
@@ -14,9 +24,7 @@ describe('Sealed image lookup', () => {
       .mockResolvedValueOnce(new Response(JSON.stringify(SEALED_RESPONSE)));
     vi.stubGlobal('fetch', fetchMock);
     const service = TestBed.inject(SealedProductImages);
-    const entries = [
-      { name: SEALED_PRODUCT.name, category: SEALED_PRODUCT.category, quantity: 1, price: 1 },
-    ];
+    const entries = [{ name: SEALED_PRODUCT.name, category: 'pokemon tcg', quantity: 1, price: 1 }];
     const result = await service.find(entries, new AbortController().signal);
     expect(result.get('surging sparks booster box')).toEqual([SEALED_PRODUCT]);
     await service.find(entries, new AbortController().signal);

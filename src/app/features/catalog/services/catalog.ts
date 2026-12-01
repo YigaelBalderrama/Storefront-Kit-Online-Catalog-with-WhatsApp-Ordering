@@ -3,6 +3,11 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { CATALOG_COPY } from '../catalog.copy';
 import { RestockEntry } from '../models/restock-entry';
 import {
+  CATALOG_SECTIONS,
+  mergeCatalogSections,
+  resolveCatalogSection,
+} from '../models/catalog-section';
+import {
   Inventory,
   INVENTORY_STORAGE_KEY,
   INVENTORY_VERSION,
@@ -38,6 +43,11 @@ export class Catalog {
   readonly pricesVisible = computed(
     () => this.inventoryResource.hasValue() && this.inventoryResource.value().pricesVisible,
   );
+  readonly sections = computed(() =>
+    this.inventoryResource.hasValue()
+      ? (this.inventoryResource.value().sections ?? CATALOG_SECTIONS)
+      : CATALOG_SECTIONS,
+  );
   readonly restoreWarning = this.restoreWarningState.asReadonly();
   readonly loading = this.inventoryResource.isLoading;
   readonly error = this.inventoryResource.error;
@@ -53,6 +63,10 @@ export class Catalog {
   restock(entries: readonly RestockEntry[]): void {
     const inventory = this.writableInventory();
     if (!entries.length) throw new Error('EMPTY_IMPORT');
+    const sections = mergeCatalogSections(
+      inventory.sections ?? CATALOG_SECTIONS,
+      entries.flatMap((entry) => (entry.category ? [entry.category] : [])),
+    );
     const names = new Set<string>();
     const products = new Map(
       inventory.products.map((product) => [normalizeProductName(product.name), product]),
@@ -84,7 +98,11 @@ export class Catalog {
                 .join('\n\n'),
             }
           : {};
-      const section = entry.category ? { category: entry.category } : {};
+      const category = resolveCatalogSection(
+        entry.category ?? details.category ?? existing?.category,
+        sections,
+      );
+      const section = category ? { category } : {};
       products.set(
         key,
         existing
@@ -103,7 +121,14 @@ export class Catalog {
             },
       );
     }
-    this.save({ ...inventory, products: [...products.values()] });
+    this.save({
+      ...inventory,
+      sections,
+      products: [...products.values()].map((product) => ({
+        ...product,
+        category: resolveCatalogSection(product.category, sections) ?? product.category,
+      })),
+    });
   }
 
   setPricesVisible(pricesVisible: boolean): void {

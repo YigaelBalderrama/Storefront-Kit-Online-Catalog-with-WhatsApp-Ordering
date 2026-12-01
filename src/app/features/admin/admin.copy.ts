@@ -1,7 +1,7 @@
 export const ADMIN_COPY = {
   imageTitle: 'Imágenes de productos sellados',
   imageHelp:
-    'Busca cajas, sobres, mazos y colecciones por nombre y sección. Usa el nombre completo en inglés, incluida la expansión o su código. Se propone la coincidencia más cercana; comprueba la presentación y el idioma, o elige otra imagen antes de aplicar. Los precios y cantidades siempre vienen del Excel.',
+    'Busca cajas, sobres, mazos y colecciones de Yu-Gi-Oh!, MTG y Pokémon por nombre y sección. Las demás secciones se pueden importar y conservan su imagen actual o la genérica. Usa el nombre completo en inglés, incluida la expansión o su código. Comprueba la imagen propuesta antes de aplicar. Los precios y cantidades siempre vienen del Excel.',
   imageSearch: 'Buscar imágenes',
   imageLoading: 'Buscando imágenes de productos sellados…',
   imageCancel: 'Cancelar búsqueda',
@@ -25,7 +25,7 @@ export const ADMIN_COPY = {
   visibilitySaved: 'La visibilidad de los precios se guardó.',
   importTitle: 'Reponer inventario desde Excel',
   instructions:
-    'Usa la primera hoja de un archivo .xlsx con las columnas nombre del producto, cantidad, precio y seccion. La sección determina dónde se muestra el producto: Magic the Gathering, Gundam Card Game o Pokemon TCG. Si la omites, se usa la sección de la imagen elegida o la actual; los nuevos sin imagen quedan en Novedades. Los nombres se comparan sin distinguir mayúsculas ni espacios adicionales.',
+    'Usa la primera hoja de un archivo .xlsx con las columnas nombre del producto, cantidad, precio y seccion. La sección es obligatoria. Si coincide con una sección existente, se conserva su nombre: Pokemon TCG y Pokémon se agrupan en la que ya existe. Las secciones nuevas se crean al aplicar la reposición. Si una sección nueva aparece con variantes en el mismo archivo, se conserva el primer nombre.',
   section: 'Sección',
   defaultSection: 'Novedades',
   rules:
@@ -65,7 +65,7 @@ export const ADMIN_COPY = {
     'No se pudo restaurar el inventario guardado. Se muestran los productos de demostración.',
   errors: {
     sectionHeader: 'Incluye la columna sección una sola vez.',
-    section: 'La sección debe ser Magic the Gathering, Gundam Card Game o Pokemon TCG.',
+    section: 'La sección debe ser texto, contener letras o números y no puede quedar vacía.',
     format: 'Selecciona un archivo Excel .xlsx.',
     size: 'El archivo supera el límite de 5 MB.',
     read: 'No se pudo leer el archivo. Comprueba que sea un Excel válido y que no esté protegido con contraseña.',

@@ -10,7 +10,13 @@ export interface SealedProduct {
   readonly category: CatalogSection;
 }
 
+export type StoredSealedProduct = Omit<SealedProduct, 'category'> & { readonly category: string };
+
 export function isSealedProduct(value: unknown): value is SealedProduct {
+  return isStoredSealedProduct(value) && parseCatalogSection(value.category) === value.category;
+}
+
+export function isStoredSealedProduct(value: unknown): value is StoredSealedProduct {
   if (!value || typeof value !== 'object') return false;
   const product = value as SealedProduct;
   return (
@@ -20,8 +26,8 @@ export function isSealedProduct(value: unknown): value is SealedProduct {
     product.name.trim().length > 0 &&
     typeof product.setName === 'string' &&
     product.setName.trim().length > 0 &&
-    parseCatalogSection(product.category) === product.category &&
-    product.category !== undefined &&
+    typeof product.category === 'string' &&
+    product.category.trim().length > 0 &&
     product.image === `${PRODUCT_IMAGES_CONFIG.imageOrigin}/product/${product.id}_200w.jpg` &&
     product.url === `${PRODUCT_IMAGES_CONFIG.productUrl}${product.id}`
   );

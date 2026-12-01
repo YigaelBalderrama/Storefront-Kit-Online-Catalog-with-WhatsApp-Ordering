@@ -1,7 +1,7 @@
 import { CATALOG_SECTIONS } from './models/catalog-section';
 
 export const CATALOG_COPY = {
-  magicCategory: CATALOG_SECTIONS[0],
+  magicCategory: CATALOG_SECTIONS[1],
   scryfallSource: 'Datos e imagen: Scryfall',
   sealedSource: 'Ver producto en TCGplayer · Imagen: TCGTracking',
   new: 'Nuevo',

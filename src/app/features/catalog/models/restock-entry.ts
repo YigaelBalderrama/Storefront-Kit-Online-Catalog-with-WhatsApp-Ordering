@@ -1,5 +1,4 @@
 import { ScryfallCard } from './scryfall-card';
-import { CatalogSection } from './catalog-section';
 import { SealedProduct } from './sealed-product';
 
 export interface RestockEntry {
@@ -7,6 +6,6 @@ export interface RestockEntry {
   readonly quantity: number;
   readonly price: number;
   readonly scryfall?: ScryfallCard;
-  readonly category?: CatalogSection;
+  readonly category?: string;
   readonly sealedProduct?: SealedProduct;
 }

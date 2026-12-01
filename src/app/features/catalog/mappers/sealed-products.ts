@@ -8,7 +8,7 @@ export function imageSearchWords(name: string): string[] {
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
-    .replace(/magic:?\s*(the gathering)?|pokemon|gundam card game/g, ' ')
+    .replace(/\b(?:magic:?\s*(the gathering)?|mtg|pokemon|yu[\s-]*gi[\s-]*oh!?)\b/g, ' ')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
     .split(/\s+/)
