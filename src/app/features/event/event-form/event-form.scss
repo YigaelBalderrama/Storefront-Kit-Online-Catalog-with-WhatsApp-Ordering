@@ -1,0 +1,118 @@
+:host {
+  display: block;
+}
+
+.event-form-page {
+  inline-size: min(100%, var(--content-width));
+  margin-inline: auto;
+  padding: var(--space-xl) var(--gutter);
+}
+
+.event-form {
+  min-inline-size: 0;
+  padding: var(--space-md);
+}
+
+.event-form__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-md);
+  padding-block-start: var(--space-lg);
+}
+
+.event-form__description,
+.event-form__image-section,
+.event-form__actions {
+  min-inline-size: 0;
+  grid-column: 1 / -1;
+}
+
+.event-form__image-section {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.event-form__section-title {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+}
+
+.event-form__image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: var(--space-md);
+}
+
+.event-form__image-choice {
+  min-inline-size: 0;
+}
+
+.event-form__image-card {
+  display: grid;
+  min-inline-size: 0;
+  justify-items: center;
+  gap: var(--space-sm);
+}
+
+.event-form__image-frame {
+  position: relative;
+  display: grid;
+  inline-size: min(100%, 12.5rem);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: var(--border-width) solid var(--mat-sys-outline-variant);
+  border-radius: var(--radius);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.event-form__image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.event-form__image-shade {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--mat-sys-on-primary);
+  background: color-mix(in srgb, var(--mat-sys-primary) 24%, transparent);
+  opacity: 0;
+}
+
+.event-form__image-shade--selected {
+  opacity: 1;
+}
+
+.event-form__image-choice--motion .event-form__image-shade {
+  transition: opacity 180ms ease-in-out;
+}
+
+.event-form__image-shade mat-icon {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  font-size: 2.5rem;
+}
+
+.event-form__image-label {
+  min-inline-size: 0;
+  text-align: center;
+  white-space: normal;
+}
+
+.event-form__image-error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+.event-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+.event-form__actions button {
+  min-block-size: var(--control-min-size);
+}

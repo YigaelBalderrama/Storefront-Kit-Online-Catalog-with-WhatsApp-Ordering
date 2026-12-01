@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+.special-events__title {
+  margin-block: var(--space-xl) var(--space-lg);
+}
+
+.special-events__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--product-card-min)), 1fr));
+  gap: var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.special-events__item,
+.special-events__empty {
+  min-inline-size: 0;
+}
+
+.special-events__empty {
+  grid-column: 1 / -1;
+}
+
+.special-events__empty-message {
+  margin: 0;
+  padding: var(--space-lg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  background: var(--surface);
+}
