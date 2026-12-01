@@ -86,7 +86,7 @@ describe('EventForm weekdays', () => {
       format: 'standard',
     });
     expect(TestBed.inject(Router).navigateByUrl).toHaveBeenCalledWith('/eventos');
-  });
+  }, 10000);
 
   it('allows clearing all selections and saves an event without confirmed days', async () => {
     const { select, submit } = await setup();

@@ -1,0 +1,126 @@
+<main class="contact-editor">
+  <h1>{{ copy.edit }}</h1>
+  <p>{{ copy.localNotice }}</p>
+  @if (contacts.loading()) {
+    <p role="status">{{ copy.loading }}</p>
+  }
+  @if (contacts.error()) {
+    <div role="alert">
+      <p>{{ copy.error }}</p>
+      <button mat-button (click)="reload()">{{ copy.retry }}</button>
+    </div>
+  }
+  @if (loaded()) {
+    @if (contacts.restoreWarning()) {
+      <p role="status">{{ copy.restoreWarning }}</p>
+    }
+    <form class="contact-editor__form" [formGroup]="form" (ngSubmit)="save()">
+      <section class="contact-editor__panel" aria-labelledby="edit-location">
+        <h2 id="edit-location">{{ copy.location }}</h2>
+        <div class="contact-editor__grid">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"
+            ><mat-label>{{ copy.phone }}</mat-label
+            ><input matInput formControlName="phone" type="tel" autocomplete="tel" />
+            <mat-error>{{ copy.invalidPhone }}</mat-error></mat-form-field
+          >
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"
+            ><mat-label>{{ copy.mapUrl }}</mat-label
+            ><input matInput formControlName="mapUrl" type="url" [maxlength]="urlLimit" />
+            <mat-error>{{ copy.invalidUrl }}</mat-error></mat-form-field
+          >
+          <mat-form-field
+            class="contact-editor__address"
+            appearance="outline"
+            subscriptSizing="dynamic"
+            ><mat-label>{{ copy.address }}</mat-label
+            ><textarea
+              matInput
+              formControlName="address"
+              rows="3"
+              [maxlength]="textLimit"
+              autocomplete="street-address"
+            ></textarea
+            ><mat-error>{{ copy.invalidText }}</mat-error></mat-form-field
+          >
+        </div>
+      </section>
+      <section class="contact-editor__panel" aria-labelledby="edit-social" formGroupName="social">
+        <h2 id="edit-social">{{ copy.social }}</h2>
+        <div class="contact-editor__grid">
+          @for (network of networks; track network) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic"
+              ><mat-label>{{ copy.networks[network] }}</mat-label
+              ><input
+                matInput
+                type="url"
+                [formControlName]="network"
+                [maxlength]="urlLimit"
+              /><mat-hint>{{ copy.optionalLink }}</mat-hint
+              ><mat-error>{{ copy.invalidUrl }}</mat-error></mat-form-field
+            >
+          }
+        </div>
+      </section>
+      <section class="contact-editor__panel" aria-labelledby="edit-hours">
+        <h2 id="edit-hours">{{ copy.hours }}</h2>
+        <p>{{ copy.timezone }}</p>
+        <div formArrayName="hours" class="contact-editor__hours">
+          @for (
+            hours of form.controls.hours.controls;
+            track hours.controls.day.value;
+            let index = $index
+          ) {
+            <fieldset class="contact-editor__day" [formGroupName]="index">
+              <legend>{{ copy.weekdays[hours.controls.day.value] }}</legend>
+              <mat-checkbox formControlName="closed">{{ copy.closed }}</mat-checkbox>
+              @if (!hours.controls.closed.value) {
+                <div class="contact-editor__grid">
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic"
+                    ><mat-label>{{ copy.opens }}</mat-label
+                    ><input
+                      matInput
+                      type="time"
+                      formControlName="opens"
+                      required
+                      [attr.aria-describedby]="
+                        hours.invalid && hours.touched ? 'hours-error-' + index : null
+                      "
+                  /></mat-form-field>
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic"
+                    ><mat-label>{{ copy.closes }}</mat-label
+                    ><input
+                      matInput
+                      type="time"
+                      formControlName="closes"
+                      required
+                      [attr.aria-describedby]="
+                        hours.invalid && hours.touched ? 'hours-error-' + index : null
+                      "
+                  /></mat-form-field>
+                </div>
+              }
+              @if (hours.invalid && hours.touched) {
+                <p class="contact-editor__error" [id]="'hours-error-' + index" role="alert">
+                  {{ copy.invalidHours }}
+                </p>
+              }
+            </fieldset>
+          }
+        </div>
+      </section>
+      @if (error()) {
+        <p class="contact-editor__error" role="alert">{{ error() }}</p>
+        <button mat-button type="button" (click)="reload()">{{ copy.reload }}</button>
+      }
+      <div class="contact-editor__actions">
+        <a mat-button routerLink="/contactos">{{ copy.cancel }}</a><button
+          mat-flat-button
+          type="submit"
+          [disabled]="saving() || contacts.loading()"
+        >
+          {{ saving() ? copy.saving : copy.save }}
+        </button>
+      </div>
+    </form>
+  }
+</main>

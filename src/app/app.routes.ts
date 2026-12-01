@@ -29,6 +29,11 @@ export const routes: Routes = [
         loadChildren: () => import('./features/cart/cart.routes').then((m) => m.cartRoutes),
       },
       {
+        path: 'contactos',
+        loadChildren: () =>
+          import('./features/contacts/contact.routes').then((m) => m.contactRoutes),
+      },
+      {
         path: 'eventos',
         loadChildren: () => import('./features/event/event.routes').then((m) => m.eventRoutes),
       },

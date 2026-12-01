@@ -16,6 +16,10 @@ html {
   --content-width: 76rem;
   --product-card-min: 18rem;
   --event-field-min: 18rem;
+  --contact-panel-min: 20rem;
+  --contact-field-min: 14rem;
+  --readable-line: 65ch;
+  --space-xs: 0.25rem;
   --catalog-results-min: 36rem;
   --catalog-sidebar-width: 15.625rem;
   --catalog-sidebar-collapsed-width: 4.5rem;
@@ -49,6 +53,34 @@ html {
   --elevation: 0 0.25rem 1rem #172b3010;
   color-scheme: light;
   scroll-padding-block-start: var(--navigation-scroll-offset);
+}
+@font-face {
+  font-family: 'Social Brands';
+  src: url('/fonts/social/fa-brands-400.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+.social-brand {
+  font-family: 'Social Brands';
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+}
+.social-brand--whatsapp::before {
+  content: '\f232';
+}
+.social-brand--facebook::before {
+  content: '\f09a';
+}
+.social-brand--instagram::before {
+  content: '\f16d';
+}
+.social-brand--tiktok::before {
+  content: '\e07b';
+}
+.social-brand--youtube::before {
+  content: '\f167';
 }
 *,
 *::before,

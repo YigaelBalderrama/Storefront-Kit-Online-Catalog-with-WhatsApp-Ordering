@@ -13,6 +13,38 @@
       >
         <mat-icon>event</mat-icon>
       </a>
+      @if (showCatalog()) {
+        <a
+          mat-icon-button
+          class="store-header__action"
+          routerLink="/catalogo"
+          routerLinkActive="store-header__action--active"
+          ariaCurrentWhenActive="page"
+          [attr.aria-label]="copy.catalog"
+          [matTooltip]="copy.catalog"
+        >
+          <mat-icon>storefront</mat-icon>
+        </a>
+      }
+      <a
+        mat-icon-button
+        class="store-header__action"
+        routerLink="/carrito"
+        [attr.aria-label]="copy.cart + ' (' + count() + ')'"
+        [matTooltip]="copy.cart + ' (' + count() + ')'"
+        ><mat-icon>shopping_cart</mat-icon></a
+      >
+      <a
+        mat-icon-button
+        class="store-header__action"
+        routerLink="/contactos"
+        routerLinkActive="store-header__action--active"
+        ariaCurrentWhenActive="page"
+        [attr.aria-label]="copy.contacts"
+        [matTooltip]="copy.contacts"
+      >
+        <mat-icon>contact_support</mat-icon>
+      </a>
       @if (admin()) {
         <a
           mat-icon-button
@@ -24,18 +56,10 @@
           <mat-icon>inventory_2</mat-icon>
         </a>
       }
-      <a
-        mat-icon-button
-        class="store-header__action"
-        routerLink="/carrito"
-        [attr.aria-label]="copy.cart + ' (' + count() + ')'"
-        [matTooltip]="copy.cart + ' (' + count() + ')'"
-        ><mat-icon>shopping_cart</mat-icon></a
-      >
       @if (authenticated()) {
         <button
           mat-icon-button
-          class="store-header__action"
+          class="store-header__action store-header__action--session"
           type="button"
           [matMenuTriggerFor]="accountMenu"
           [attr.aria-label]="copy.account"
@@ -55,6 +79,7 @@
         <a
           mat-icon-button
           routerLink="/login"
+          class="store-header__action store-header__action--session"
           [attr.aria-label]="copy.login"
           [matTooltip]="copy.login"
         >

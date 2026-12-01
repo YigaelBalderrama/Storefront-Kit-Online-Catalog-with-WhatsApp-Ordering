@@ -1,0 +1,83 @@
+<main class="contacts">
+  <header class="contacts__heading">
+    <div>
+      <h1>{{ copy.title }}</h1>
+      <p>{{ copy.introduction }}</p>
+    </div>
+    @if (auth.isAdmin()) {
+      <a mat-flat-button routerLink="/contactos/editar"><mat-icon>edit</mat-icon>{{ copy.edit }}</a>
+    }
+  </header>
+  @if (contacts.loading()) {
+    <p role="status">{{ copy.loading }}</p>
+  } @else if (contacts.error()) {
+    <div role="alert">
+      <p>{{ copy.error }}</p>
+      <button mat-button (click)="contacts.retry()">{{ copy.retry }}</button>
+    </div>
+  } @else if (contacts.details(); as details) {
+    @if (contacts.restoreWarning()) {
+      <p role="status">{{ copy.restoreWarning }}</p>
+    }
+    <div class="contacts__grid">
+      <section class="contacts__panel" aria-labelledby="contact-location">
+        <mat-icon class="contacts__symbol">location_on</mat-icon>
+        <h2 id="contact-location">{{ copy.location }}</h2>
+        <address>{{ details.address || copy.emptyLocation }}</address>
+        @if (details.mapUrl) {
+          <a mat-stroked-button [href]="details.mapUrl" target="_blank" rel="noopener noreferrer"
+            ><mat-icon>map</mat-icon>{{ copy.maps }}</a
+          >
+        }
+        @if (details.phone) {
+          <p>
+            <a class="contacts__phone" [href]="telephone()"
+              ><mat-icon>call</mat-icon>{{ details.phone }}</a
+            >
+          </p>
+        }
+      </section>
+      <section class="contacts__panel" aria-labelledby="contact-hours">
+        <mat-icon class="contacts__symbol">schedule</mat-icon>
+        <h2 id="contact-hours">{{ copy.hours }}</h2>
+        <p class="contacts__muted">{{ copy.timezone }}</p>
+        <dl class="contacts__hours">
+          @for (hours of details.hours; track hours.day) {
+            <div>
+              <dt>{{ copy.weekdays[hours.day] }}</dt>
+              <dd>
+                @if (hours.closed) {
+                  {{ copy.closed }}
+                } @else {
+                  <time>{{ hours.opens }}</time> – <time>{{ hours.closes }}</time>
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+      </section>
+      <section class="contacts__panel" aria-labelledby="contact-social">
+        <h2 id="contact-social">{{ copy.social }}</h2>
+        <ul class="contacts__socials">
+          @for (social of socials(); track social.network) {
+            <li>
+              <a
+                class="contacts__social"
+                [href]="social.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                ><mat-icon
+                  fontSet="social-brand"
+                  [fontIcon]="'social-brand--' + social.network"
+                /><span>{{ social.label }}</span
+                ><mat-icon>open_in_new</mat-icon></a
+              >
+            </li>
+          } @empty {
+            <li>{{ copy.emptySocial }}</li>
+          }
+        </ul>
+      </section>
+    </div>
+  }
+</main>

@@ -1,0 +1,115 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.contacts {
+  inline-size: min(100%, var(--content-width));
+  margin-inline: auto;
+  padding: var(--space-xl) var(--gutter);
+}
+.contacts__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-block-end: var(--space-lg);
+}
+.contacts__heading > * {
+  min-inline-size: 0;
+}
+.contacts__heading p {
+  max-inline-size: var(--readable-line);
+}
+.contacts__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--contact-panel-min)), 1fr));
+  gap: var(--space-lg);
+}
+.contacts__panel {
+  min-inline-size: 0;
+  padding: var(--space-lg);
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+.contacts__panel h2 {
+  margin-block: var(--space-sm) var(--space-md);
+  font-size: var(--font-brand);
+}
+.contacts__panel address {
+  font-style: normal;
+  margin-block-end: var(--space-lg);
+}
+.contacts__symbol,
+.contacts__phone {
+  color: var(--accent);
+}
+.contacts__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-block-size: var(--control-min-size);
+}
+.contacts__phone mat-icon {
+  flex: none;
+}
+.contacts__muted {
+  color: var(--muted);
+}
+.contacts__hours {
+  margin: 0;
+}
+.contacts__hours > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-block: var(--space-sm);
+  border-block-end: var(--border-width) solid var(--border);
+}
+.contacts__hours dt,
+.contacts__hours dd {
+  min-inline-size: 0;
+  margin: 0;
+}
+.contacts__hours dd {
+  font-weight: 700;
+}
+.contacts__socials {
+  display: grid;
+  gap: var(--space-sm);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.contacts__social {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  color: var(--accent);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+.contacts__social:hover {
+  background: var(--background);
+}
+.contacts__social mat-icon {
+  flex: none;
+}
+.contacts__social span {
+  min-inline-size: 0;
+  flex: 1;
+  font-weight: 700;
+}
+.contacts a[mat-flat-button],
+.contacts a[mat-stroked-button] {
+  block-size: auto;
+  min-block-size: var(--control-min-size);
+  padding-block: var(--space-sm);
+  white-space: normal;
+  max-inline-size: 100%;
+}

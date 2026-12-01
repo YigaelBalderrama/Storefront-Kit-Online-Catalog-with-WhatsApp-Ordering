@@ -15,8 +15,6 @@
   justify-content: space-between;
   gap: var(--space-sm);
   margin-block-end: var(--space-md);
-  transition: margin-block-end var(--catalog-sidebar-transition-duration)
-    cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 .sidebar__header--folded {
@@ -74,8 +72,6 @@
 .sidebar__list-region {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows var(--catalog-sidebar-transition-duration)
-    cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 .sidebar__list-region--folded {
@@ -119,11 +115,4 @@
 
 .sidebar--collapsed .sidebar__item {
   justify-content: center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sidebar__header,
-  .sidebar__list-region {
-    transition: none;
-  }
 }

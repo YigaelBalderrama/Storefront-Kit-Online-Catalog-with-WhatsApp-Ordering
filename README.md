@@ -141,6 +141,16 @@ The following skills are installed in this repository under `.agents/skills/` an
 
 Skills are included with the project, not as npm dependencies. Each directory contains its `SKILL.md` and supporting resources. Repository instructions take precedence over their examples, including typed reactive forms, default Angular 22 change detection, and layouts without media queries.
 
+## Contactos
+
+`/contactos` es pública y tiene acceso desde el navbar con y sin sesión. Incluye dirección, mapa, teléfono, redes sociales y horario por día. Los datos iniciales proceden de [Contactos de Dracarys](https://dracarysbo.my.canva.site/contactos) y del horario publicado en [Inicio](https://dracarysbo.my.canva.site/), consultados el 1 de diciembre de 2026: martes a domingo, de 14:30 a 22:00 (Bolivia). El enlace de WhatsApp incorpora el código de país del teléfono publicado.
+
+Un administrador puede usar **Editar contactos** para abrir `/contactos/editar`, cambiar los datos y marcar días cerrados. Los enlaces vacíos se ocultan. Los horarios abiertos requieren cierre posterior a apertura dentro del mismo día. Los errores de validación, permisos o almacenamiento conservan los datos del formulario; los conflictos con otra pestaña requieren recargar explícitamente los datos guardados.
+
+La demo conserva los cambios en `localStorage` (`store-contacts-v1`), valida los datos restaurados y sincroniza pestañas del mismo navegador. No publica los cambios a otros dispositivos. Para uso compartido, sustituir el servicio de contactos por una API y comprobar el rol administrador en el servidor. La fuente local de logos Font Awesome Free 6.7.2 está en `public/fonts/social/`, junto con su licencia; se usa con `mat-icon`, sin SVG para estos logos.
+
+Las vistas usan Grid intrínseco y Flexbox con salto de línea. El navbar fluye con la página para no cubrir controles en ventanas bajas o con texto ampliado. El panel de categorías se pliega sin animación ni consultas de medios.
+
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

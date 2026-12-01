@@ -24,6 +24,42 @@ describe('StoreHeader event link', () => {
     return fixture;
   }
 
+  it('hides the catalog icon for guests in the catalog and restores it after navigation', async () => {
+    const fixture = await createHeader();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/catalogo?pagina=2#products');
+    await fixture.whenStable();
+    const catalogLink = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('a[aria-label="Catálogo"]');
+    expect(catalogLink()).toBeNull();
+    await router.navigateByUrl('/eventos');
+    await fixture.whenStable();
+    expect(catalogLink()?.querySelector('mat-icon')?.textContent?.trim()).toBe('storefront');
+    await router.navigateByUrl('/catalogo');
+    fixture.componentRef.setInput('authenticated', true);
+    await fixture.whenStable();
+    expect(catalogLink()).not.toBeNull();
+    fixture.componentRef.setInput('authenticated', false);
+    await fixture.whenStable();
+    expect(catalogLink()).toBeNull();
+  });
+
+  it('orders navigation icons and applies the shared alignment to login', async () => {
+    const fixture = await createHeader();
+    const actions = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.store-header__actions > a'),
+    );
+    expect(actions.map((action) => action.getAttribute('href'))).toEqual([
+      '/eventos',
+      '/catalogo',
+      '/carrito',
+      '/contactos',
+      '/login',
+    ]);
+    expect(actions.at(-1)?.classList.contains('store-header__action')).toBe(true);
+    expect(actions.at(-1)?.classList.contains('store-header__action--session')).toBe(true);
+  });
+
   it('navigates directly to /eventos without opening an overlay', async () => {
     const fixture = await createHeader();
     const eventsLink = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
@@ -56,6 +92,11 @@ describe('StoreHeader event link', () => {
       expect(link?.querySelector('mat-icon')?.textContent?.trim()).toBe('event');
       expect(link?.querySelector('svg')).toBeNull();
       expect(link?.classList.contains('store-header__action')).toBe(true);
+      const contactLink = (fixture.nativeElement as HTMLElement).querySelector(
+        'a[aria-label="Contactos"]',
+      );
+      expect(contactLink?.getAttribute('href')).toBe('/contactos');
+      expect(contactLink?.querySelector('mat-icon')?.textContent?.trim()).toBe('contact_support');
     },
   );
 });

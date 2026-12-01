@@ -4,9 +4,6 @@
   min-block-size: 100dvh;
 }
 app-store-header {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: var(--navigation-layer);
   flex: 0 0 auto;
 }
 .app__route {
