@@ -69,12 +69,22 @@
           <button mat-button type="button" (click)="imported.reload()">{{ copy.retry }}</button>
         </div>
       }
-      @if (result(); as importedResult) {
-        @if (importedResult.issues.length || overflow()) {
+      @if (result()) {
+        @if (sectionWarnings().length) {
+          <div role="status">
+            <p>{{ copy.sectionWarning }}</p>
+            <ul>
+              @for (warning of sectionWarnings(); track $index) {
+                <li>{{ copy.row }} {{ warning.row }}</li>
+              }
+            </ul>
+          </div>
+        }
+        @if (blockingIssues().length || overflow()) {
           <div class="admin__error" role="alert">
             <p>{{ copy.invalid }}</p>
             <ul>
-              @for (issue of importedResult.issues; track $index) {
+              @for (issue of blockingIssues(); track $index) {
                 <li>
                   @if (issue.row) {
                     {{ copy.row }} {{ issue.row }}:
@@ -139,11 +149,10 @@
                 <h4>{{ entry.name }}</h4>
                 <img
                   class="admin__card-image"
-                  [src]="entry.image"
+                  [ngSrc]="entry.image"
                   [alt]="entry.name"
                   width="200"
                   height="200"
-                  loading="lazy"
                   (error)="imageFailed($event)"
                 />
                 @if (entry.candidates.length) {

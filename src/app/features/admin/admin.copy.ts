@@ -14,6 +14,7 @@ export const ADMIN_COPY = {
   imageNoMatch:
     'Sin coincidencia. Comprueba el nombre completo y la expansión en inglés. Se conservará la imagen actual o la genérica.',
   imageChoice: 'Imagen sugerida',
+  sectionWarning: 'Sección no reconocida: se usará la imagen por defecto.',
   imageKeep: 'Conservar imagen actual o genérica',
   imageSource: 'Ver producto en TCGplayer · Imagen: TCGTracking',
   title: 'Administrar catálogo',

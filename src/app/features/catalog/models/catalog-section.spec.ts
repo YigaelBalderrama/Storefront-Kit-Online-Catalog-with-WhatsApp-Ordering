@@ -1,11 +1,12 @@
 import { mergeCatalogSections, resolveCatalogSection } from './catalog-section';
 
 describe('Catalog section matching', () => {
-  it('always prefers the existing spelling of a known alias', () => {
+  it('returns canonical names for recognized section aliases', () => {
     expect(resolveCatalogSection('Pokemon TCG', ['Pokémon'])).toBe('Pokémon');
-    expect(resolveCatalogSection('Pokémon', ['Pokemon TCG'])).toBe('Pokemon TCG');
+    expect(resolveCatalogSection('Pokémon', ['Pokemon TCG'])).toBe('Pokémon');
     expect(resolveCatalogSection('magic the gathering', ['MTG'])).toBe('MTG');
     expect(resolveCatalogSection('YU GI OH', ['Yu-Gi-Oh!'])).toBe('Yu-Gi-Oh!');
+    expect(resolveCatalogSection('YGO', [])).toBe('Yu-Gi-Oh!');
   });
 
   it('merges new sections in their first-seen order without merging distinct editions', () => {

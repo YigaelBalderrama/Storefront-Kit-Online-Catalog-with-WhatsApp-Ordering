@@ -26,7 +26,9 @@
   aspect-ratio: 1;
 }
 .product-card__image {
-  object-fit: cover;
+  object-fit: contain;
+  background: var(--background);
+  padding: clamp(var(--space-xs), 4%, var(--space-lg));
 }
 .product-card__body {
   display: flex;
@@ -51,11 +53,6 @@
   color: var(--muted);
   flex: 1;
   white-space: pre-line;
-}
-.product-card__image--contained {
-  object-fit: contain;
-  background: var(--background);
-  padding: var(--space-lg);
 }
 .product-card__edition,
 .product-card__source {

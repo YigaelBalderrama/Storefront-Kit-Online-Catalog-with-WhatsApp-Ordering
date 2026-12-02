@@ -4,7 +4,7 @@ import { ADMIN_IMPORT_CONFIG } from '../admin.config';
 const headers = ['nombre del producto', 'cantidad', 'precio', 'seccion'];
 
 describe('Excel inventory validation', () => {
-  it('reads reordered columns and keeps section names for matching against the current catalog', () => {
+  it('reads reordered columns and canonicalizes recognized section aliases', () => {
     const result = parseImportRows([
       ['SECCIÓN', 'precio', 'cantidad', 'nombre del producto'],
       [' Magic: The Gathering ', 100, 2, 'MTG caja'],
@@ -12,33 +12,41 @@ describe('Excel inventory validation', () => {
       ['Pokémon TCG', 100, 4, 'Pokemon colección'],
     ]);
     expect(result.issues).toEqual([]);
-    expect(result.entries.map((entry) => entry.category)).toEqual([
-      'Magic: The Gathering',
-      'yugioh',
-      'Pokémon TCG',
-    ]);
+    expect(result.entries.map((entry) => entry.category)).toEqual(['MTG', 'Yu-Gi-Oh!', 'Pokémon']);
   });
 
-  it('requires a section column and rejects invalid cells and duplicate section columns', () => {
-    expect(parseImportRows([headers.slice(0, 3), ['Caja', 1, 100]]).issues).toEqual([
-      { row: 1, code: 'sectionHeader' },
-    ]);
+  it('accepts an absent section column and warns without rejecting invalid section cells', () => {
+    const absent = parseImportRows([headers.slice(0, 3), ['Caja', 1, 100]]);
+    expect(absent.entries).toEqual([{ name: 'Caja', quantity: 1, price: 100 }]);
+    expect(absent.issues).toEqual([{ row: 2, code: 'section' }]);
     for (const section of ['', '  ', null, 123, true, '---']) {
-      expect(parseImportRows([headers, ['Caja', 1, 100, section]]).issues).toContainEqual({
+      const result = parseImportRows([headers, ['Caja', 1, 100, section]]);
+      expect(result.entries).toHaveLength(1);
+      expect(result.issues).toContainEqual({
         row: 2,
         code: 'section',
       });
     }
     expect(
       parseImportRows([headers, ['Caja', 1, 100, '  One   Piece TCG ']]).entries[0].category,
-    ).toBe('One Piece TCG');
-    expect(parseImportRows([headers, ['Caja', 1, 100, 'Gundam Card Game']]).issues).toEqual([]);
+    ).toBe('  One   Piece TCG ');
+    expect(parseImportRows([headers, ['Caja', 1, 100, 'Gundam Card Game']]).issues).toEqual([
+      { row: 2, code: 'section' },
+    ]);
     expect(
       parseImportRows([
         [...headers, 'sección'],
         ['Caja', 1, 100, 'Pokemon TCG', 'Pokemon TCG'],
       ]).issues,
     ).toEqual([{ row: 1, code: 'sectionHeader' }]);
+  });
+  it('does not interpret section as a section column header', () => {
+    const result = parseImportRows([
+      ['precio', 'nombre del producto', 'cantidad', 'section'],
+      [12, 'Caja inglesa', 1, 'Magic: The Gathering'],
+    ]);
+    expect(result.entries[0]).toEqual({ name: 'Caja inglesa', quantity: 1, price: 12 });
+    expect(result.issues).toEqual([{ row: 2, code: 'section' }]);
   });
   it('maps reordered columns, normalizes spaces and accepts decimal commas', () => {
     const result = parseImportRows([
@@ -49,8 +57,8 @@ describe('Excel inventory validation', () => {
     ]);
     expect(result.issues).toEqual([]);
     expect(result.entries).toEqual([
-      { name: 'Caja sellada', quantity: 3, price: 12.5, category: 'mtg' },
-      { name: 'Gratis', quantity: 0, price: 0, category: 'pokemon' },
+      { name: 'Caja sellada', quantity: 3, price: 12.5, category: 'MTG' },
+      { name: 'Gratis', quantity: 0, price: 0, category: 'Pokémon' },
     ]);
   });
 
