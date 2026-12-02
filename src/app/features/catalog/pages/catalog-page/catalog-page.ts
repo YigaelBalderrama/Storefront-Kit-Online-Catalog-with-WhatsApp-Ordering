@@ -75,7 +75,13 @@ export class CatalogPage {
   protected readonly filtered = computed(() =>
     this.cart
       .availableProducts()
-      .filter((product) => this.selectedCategories().includes(product.category)),
+      .filter((product) =>
+        this.selectedCategories().some(
+          (category) =>
+            product.category === category ||
+            resolveCatalogSection(product.category, this.categories()) === category,
+        ),
+      ),
   );
   protected readonly sizes = computed(() => {
     const total = this.filtered().length;

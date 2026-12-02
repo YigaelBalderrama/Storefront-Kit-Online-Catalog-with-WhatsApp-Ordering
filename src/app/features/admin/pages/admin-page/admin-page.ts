@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, NgOptimizedImage } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -16,11 +16,10 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import {
   Catalog,
+  ProductImages,
   SealedProductImages,
   NEW_PRODUCT_IMAGE,
   parseCatalogSection,
-  mergeCatalogSections,
-  resolveCatalogSection,
   isStock,
   normalizeProductName,
 } from '../../../catalog';
@@ -32,6 +31,7 @@ import { ExcelImport } from '../../services/excel-import';
 @Component({
   imports: [
     CurrencyPipe,
+    NgOptimizedImage,
     RouterLink,
     MatButtonModule,
     MatSlideToggleModule,
@@ -48,6 +48,7 @@ export class AdminPage {
   protected readonly catalog = inject(Catalog);
   private readonly excel = inject(ExcelImport);
   private readonly images = inject(SealedProductImages);
+  private readonly productImages = inject(ProductImages);
   private readonly searchRequested = signal(false);
   private readonly imageSelections = signal<ReadonlyMap<string, number | null>>(new Map());
   protected readonly copy = ADMIN_COPY;
@@ -65,10 +66,16 @@ export class AdminPage {
     this.imported.hasValue() ? this.imported.value() : undefined,
   );
   protected readonly readError = computed(() => this.imported.error()?.message ?? '');
+  protected readonly blockingIssues = computed(() =>
+    (this.result()?.issues ?? []).filter((issue) => issue.code !== 'section'),
+  );
+  protected readonly sectionWarnings = computed(() =>
+    (this.result()?.issues ?? []).filter((issue) => issue.code === 'section'),
+  );
   protected readonly imageSearch = resource({
     params: () => {
       const result = this.result();
-      return this.searchRequested() && result?.entries.length && !result.issues.length
+      return this.searchRequested() && result?.entries.length && !this.blockingIssues().length
         ? result.entries.map((entry) => ({
             ...entry,
             category:
@@ -98,16 +105,14 @@ export class AdminPage {
   );
   protected readonly preview = computed(() => {
     const entries = this.result()?.entries ?? [];
-    const sections = mergeCatalogSections(
-      this.catalog.sections(),
-      entries.flatMap((entry) => (entry.category ? [entry.category] : [])),
-    );
     const products = new Map(
       this.catalog.products().map((product) => [normalizeProductName(product.name), product]),
     );
     return entries.map((entry) => {
-      const category = resolveCatalogSection(entry.category, sections);
       const existing = products.get(normalizeProductName(entry.name));
+      const category = entry.category?.trim()
+        ? (this.productImages.normalizeSection(entry.category) ?? entry.category)
+        : existing?.category;
       const currentStock = existing?.stock ?? 0;
       const candidates = this.imageSearch.hasValue()
         ? (this.imageSearch.value().get(normalizeProductName(entry.name)) ?? [])
@@ -117,6 +122,7 @@ export class AdminPage {
         selectedId === null
           ? undefined
           : (candidates.find((candidate) => candidate.id === selectedId) ?? candidates[0]);
+      const categoryChanged = category !== undefined && category !== existing?.category;
       return {
         ...entry,
         category,
@@ -124,7 +130,11 @@ export class AdminPage {
           category ?? sealedProduct?.category ?? existing?.category ?? this.copy.defaultSection,
         candidates,
         sealedProduct,
-        image: sealedProduct?.image ?? existing?.image ?? NEW_PRODUCT_IMAGE,
+        image:
+          sealedProduct?.image ??
+          (existing && !categoryChanged
+            ? this.productImages.resolveExisting(existing.image, category)
+            : this.productImages.resolve(category)),
         currentStock,
         finalStock: currentStock + entry.quantity,
         isNew: !existing,
@@ -145,7 +155,7 @@ export class AdminPage {
       !this.imageSearch.isLoading() &&
       !this.saving() &&
       this.preview().length > 0 &&
-      !this.result()?.issues.length &&
+      !this.blockingIssues().length &&
       !this.overflow(),
   );
 

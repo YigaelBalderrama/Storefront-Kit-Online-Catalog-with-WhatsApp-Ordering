@@ -3,7 +3,6 @@
     <div class="product-card__media" [class.product-card__media--magic]="product().scryfall">
       <img
         class="product-card__image"
-        [class.product-card__image--contained]="product().scryfall || product().sealedProduct"
         [ngSrc]="product().image"
         [alt]="product().name"
         fill

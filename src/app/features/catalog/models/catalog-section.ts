@@ -4,6 +4,7 @@ export type CatalogSection = (typeof CATALOG_SECTIONS)[number];
 
 const SECTION_ALIASES: Readonly<Record<string, CatalogSection>> = {
   yugioh: 'Yu-Gi-Oh!',
+  ygo: 'Yu-Gi-Oh!',
   mtg: 'MTG',
   magic: 'MTG',
   magicthegathering: 'MTG',
@@ -42,6 +43,8 @@ export function resolveCatalogSection(
 ): string | undefined {
   const name = sectionName(value);
   if (!name) return undefined;
+  const canonical = parseCatalogSection(name);
+  if (canonical) return canonical;
   const key = sectionKey(name);
   return existing.find((section) => sectionKey(section) === key) ?? name;
 }

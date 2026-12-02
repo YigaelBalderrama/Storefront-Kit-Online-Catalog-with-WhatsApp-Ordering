@@ -5,7 +5,6 @@ import {
   CATALOG_SECTIONS,
   mergeCatalogSections,
   parseCatalogSection,
-  resolveCatalogSection,
   sectionName,
 } from './catalog-section';
 import { isSealedProduct, isStoredSealedProduct } from './sealed-product';
@@ -46,7 +45,7 @@ export function isRestockEntry(entry: RestockEntry): boolean {
     normalizeProductName(entry.name).length > 0 &&
     isStock(entry.quantity) &&
     isPrice(entry.price) &&
-    (entry.category === undefined || sectionName(entry.category) !== undefined) &&
+    (entry.category === undefined || typeof entry.category === 'string') &&
     (entry.sealedProduct === undefined || isSealedProduct(entry.sealedProduct)) &&
     !(entry.sealedProduct && entry.scryfall) &&
     (entry.scryfall === undefined || isScryfallCard(entry.scryfall))
@@ -120,7 +119,7 @@ export function parseInventory(raw: string): Inventory {
     sections,
     products: inventory.products.map((product) => ({
       ...product,
-      category: resolveCatalogSection(product.category, sections) ?? product.category,
+      category: parseCatalogSection(product.category) ?? product.category,
       ...(product.sealedProduct
         ? {
             sealedProduct: {

@@ -1,17 +1,13 @@
 import { DestroyRef, Injectable, computed, inject, resource, signal } from '@angular/core';
 import { AuthService } from '../../../core/auth/auth.service';
 import { CATALOG_COPY } from '../catalog.copy';
+import { ProductImages } from './product-images';
 import { RestockEntry } from '../models/restock-entry';
-import {
-  CATALOG_SECTIONS,
-  mergeCatalogSections,
-  resolveCatalogSection,
-} from '../models/catalog-section';
+import { CATALOG_SECTIONS, mergeCatalogSections } from '../models/catalog-section';
 import {
   Inventory,
   INVENTORY_STORAGE_KEY,
   INVENTORY_VERSION,
-  NEW_PRODUCT_IMAGE,
   isRestockEntry,
   isStock,
   normalizeProductName,
@@ -21,6 +17,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class Catalog {
   private readonly auth = inject(AuthService);
+  private readonly productImages = inject(ProductImages);
   private readonly restoreWarningState = signal(false);
   private storageSnapshot: string | null = null;
   private readonly inventoryResource = resource({
@@ -30,11 +27,16 @@ export class Catalog {
       this.restoreWarningState.set(false);
       try {
         this.storageSnapshot = localStorage.getItem(INVENTORY_STORAGE_KEY);
-        if (this.storageSnapshot !== null) return parseInventory(this.storageSnapshot);
+        if (this.storageSnapshot !== null)
+          return this.resolveDefaultImages(parseInventory(this.storageSnapshot));
       } catch {
         this.restoreWarningState.set(true);
       }
-      return { version: INVENTORY_VERSION, products: PRODUCTS, pricesVisible: true };
+      return this.resolveDefaultImages({
+        version: INVENTORY_VERSION,
+        products: PRODUCTS,
+        pricesVisible: true,
+      });
     },
   });
   readonly products = computed(() =>
@@ -98,21 +100,33 @@ export class Catalog {
                 .join('\n\n'),
             }
           : {};
-      const category = resolveCatalogSection(
-        entry.category ?? details.category ?? existing?.category,
-        sections,
-      );
-      const section = category ? { category } : {};
+      const categoryValue = entry.category?.trim()
+        ? entry.category
+        : (details.category ?? existing?.category);
+      const category = this.productImages.normalizeSection(categoryValue);
+      const section = category !== undefined ? { category } : {};
+      const categoryChanged =
+        existing !== undefined &&
+        entry.category !== undefined &&
+        entry.category !== '' &&
+        category !== existing.category;
+      const image =
+        details.image ??
+        (existing
+          ? categoryChanged
+            ? this.productImages.resolve(category)
+            : this.productImages.resolveExisting(existing.image, category)
+          : this.productImages.resolve(category));
       products.set(
         key,
         existing
-          ? { ...existing, ...details, ...section, stock, price: entry.price }
+          ? { ...existing, ...details, ...section, image, stock, price: entry.price }
           : {
               id: crypto.randomUUID(),
               name: entry.name.trim().replace(/\s+/g, ' '),
               description: CATALOG_COPY.newDescription,
               category: CATALOG_COPY.newCategory,
-              image: NEW_PRODUCT_IMAGE,
+              image,
               price: entry.price,
               stock,
               isNew: true,
@@ -126,7 +140,7 @@ export class Catalog {
       sections,
       products: [...products.values()].map((product) => ({
         ...product,
-        category: resolveCatalogSection(product.category, sections) ?? product.category,
+        category: this.productImages.normalizeSection(product.category) ?? product.category,
       })),
     });
   }
@@ -156,5 +170,15 @@ export class Catalog {
     this.storageSnapshot = serialized;
     this.inventoryResource.set(inventory);
     this.restoreWarningState.set(false);
+  }
+
+  private resolveDefaultImages(inventory: Inventory): Inventory {
+    return {
+      ...inventory,
+      products: inventory.products.map((product) => ({
+        ...product,
+        image: this.productImages.resolveExisting(product.image, product.category),
+      })),
+    };
   }
 }

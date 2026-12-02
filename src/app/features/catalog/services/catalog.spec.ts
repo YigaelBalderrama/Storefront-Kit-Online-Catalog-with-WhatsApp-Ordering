@@ -53,16 +53,56 @@ describe('Catalog inventory', () => {
       { name: 'One Piece box', quantity: 1, price: 10, category: 'One Piece TCG' },
       { name: 'One Piece deck', quantity: 1, price: 10, category: 'one piece' },
     ]);
-    expect(catalog.sections()).toEqual(['Yu-Gi-Oh!', 'MTG', 'Pokemon TCG', 'One Piece TCG']);
+    expect(catalog.sections()).toEqual(['Yu-Gi-Oh!', 'MTG', 'Pokémon', 'One Piece TCG']);
     expect(catalog.products().find((product) => product.name === 'Pokemon box')?.category).toBe(
-      'Pokemon TCG',
+      'Pokémon',
     );
     expect(catalog.products().find((product) => product.name === 'One Piece deck')?.category).toBe(
-      'One Piece TCG',
+      'one piece',
     );
     const restored = parseInventory(localStorage.getItem(INVENTORY_STORAGE_KEY)!);
     expect(restored.sections).toEqual(catalog.sections());
     expect(restored.products).toEqual(catalog.products());
+  });
+
+  it('assigns section images to new products and keeps the default for unknown or empty sections', async () => {
+    const catalog = await setup();
+    catalog.restock([
+      { name: 'Magic box', quantity: 1, price: 10, category: 'Magic: The Gathering' },
+      { name: 'Pokemon box', quantity: 1, price: 10, category: 'pokemon' },
+      { name: 'YGO deck', quantity: 1, price: 10, category: 'YGO' },
+      { name: 'Unknown product', quantity: 1, price: 10, category: ' New Game ' },
+      { name: 'Empty section', quantity: 1, price: 10, category: '' },
+    ]);
+    expect(catalog.products()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: 'Magic box',
+          category: 'MTG',
+          image: '/images/mtgCommander.svg',
+        }),
+        expect.objectContaining({
+          name: 'Pokemon box',
+          category: 'Pokémon',
+          image: '/images/pokemonAcademic.svg',
+        }),
+        expect.objectContaining({
+          name: 'YGO deck',
+          category: 'Yu-Gi-Oh!',
+          image: '/images/yugiohLogo.svg',
+        }),
+        expect.objectContaining({
+          name: 'Unknown product',
+          category: ' New Game ',
+          image: '/images/product-placeholder.svg',
+        }),
+        expect.objectContaining({
+          name: 'Empty section',
+          category: 'Novedades',
+          image: '/images/product-placeholder.svg',
+        }),
+      ]),
+    );
   });
 
   it('does not create sections when saving fails', async () => {
@@ -155,7 +195,11 @@ describe('Catalog inventory', () => {
       parseInventory(localStorage.getItem(INVENTORY_STORAGE_KEY)!).products.find(
         (product) => product.id === created.id,
       ),
-    ).toMatchObject({ stock: 3, category: 'Pokémon' });
+    ).toMatchObject({
+      stock: 3,
+      category: 'Pokémon',
+      image: '/images/pokemonAcademic.svg',
+    });
   });
 
   it('normalizes saved Magic sections without changing product identities or stock', () => {
